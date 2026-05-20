@@ -3,6 +3,7 @@
   "name": "fairshare-base",
   "packages": [
     "prettier@latest",
+    "taplo@latest",
     "podman-compose@latest",
     "lefthook@latest"
   ],

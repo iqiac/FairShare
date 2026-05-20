@@ -3,8 +3,13 @@
 #   Refer for explanation to following link:
 #   https://lefthook.dev/configuration/
 #
-# pre-push:
-#   jobs:
+pre-push:
+  parallel: true
+  jobs:
+    - name: backend-test
+      glob: "backend/**/*.py"
+      run: devbox run --config backend/devbox.json test
+
 #     - name: packages audit
 #       tags:
 #         - frontend
@@ -17,9 +22,13 @@
 #         - security
 #       run: bundle audit
 #
-# pre-commit:
-#   parallel: true
-#   jobs:
+pre-commit:
+  parallel: true
+  jobs:
+    - name: backend-lint
+      glob: "backend/**/*.py"
+      run: devbox run --config backend/devbox.json lint
+
 #     - run: yarn eslint {staged_files}
 #       glob: "*.{js,ts,jsx,tsx}"
 #
