@@ -1,0 +1,47 @@
+[project]
+name = "backend"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+  "aiosqlite>=0.22.1",
+  "alembic>=1.18.4",
+  "asyncpg>=0.31.0",
+  "fastapi[standard]>=0.136.1",
+  "httpx>=0.28.1",
+  "psycopg2-binary>=2.9.12",
+  "pydantic>=2.13.4",
+  "pydantic-settings>=2.14.1",
+  "sqlalchemy>=2.0.49",
+]
+
+[dependency-groups]
+dev = ["pytest>=9.0.3", "ruff>=0.15.12", "ty>=0.0.34"]
+
+[tool.pytest.ini_options]
+anyio_mode = "auto"   # Automatically assume @pytest.mark.anyio decorator
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff.lint]
+select = [
+  "B",   # flake8-bugbear (bugs like mutable defaults, accidental loop variable captures, etc.)
+  "E",   # pycodestyle errors (formatting errors like identation, line length, etc.)
+  "F",   # Pyflakes (unused imports, undefined names, redefined variables, etc.)
+  "FIX", # FIXME comments
+  "I",   # isort (import ordering and grouping)
+  "N",   # PEP8 naming conventions
+  "PT",  # pytest-specific conventions
+  "RUF", # Ruff-native rules, python specific antipatterns
+  "S",   # bandit security checks (harcoded passwords, unsafe subprocess calls, etc.)
+  "SIM", # flake8-simplify (simpler equivalents, e.g. redundant else after return, etc.)
+  "TD",  # TODO comments
+  "UP",  # pyupgrade (syntax modernization)
+]
+ignore = [
+  "B008",  # FastAPI Depends() in argument defaults is intentional
+  "S101",  # Tests rely on asserts
+  "TD002", # Requiring author is overhead for small team
+  "TD003", # Requiring issue link is overhead for small team
+]

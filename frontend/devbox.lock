@@ -1,6 +1,58 @@
 {
   "lockfile_version": "1",
   "packages": {
+    "github:NixOS/nixpkgs/nixpkgs-unstable": {
+      "last_modified": "2026-05-06T12:40:13Z",
+      "resolved": "github:NixOS/nixpkgs/07800bee2b362f6c73fe17cb1593a260c5e183c6?lastModified=1778071213&narHash=sha256-IoQY5s2VV3RDkX7iuONN9avQl07ItPwcvQWiqwDdfkQ%3D"
+    },
+    "lefthook@latest": {
+      "last_modified": "2026-04-23T13:07:47Z",
+      "resolved": "github:NixOS/nixpkgs/01fbdeef22b76df85ea168fbfe1bfd9e63681b30#lefthook",
+      "source": "devbox-search",
+      "version": "2.1.5",
+      "systems": {
+        "aarch64-darwin": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/3c2xhwg7r7v50z8w7pwzv6y3qmb0r0y7-lefthook-2.1.5",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/3c2xhwg7r7v50z8w7pwzv6y3qmb0r0y7-lefthook-2.1.5"
+        },
+        "aarch64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/zgsbcgs7pa7ds9287bmrzb1zscmfa3rr-lefthook-2.1.5",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/zgsbcgs7pa7ds9287bmrzb1zscmfa3rr-lefthook-2.1.5"
+        },
+        "x86_64-darwin": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/r82vm15yz821raw2kp5wh7n2sbijkap7-lefthook-2.1.5",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/r82vm15yz821raw2kp5wh7n2sbijkap7-lefthook-2.1.5"
+        },
+        "x86_64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/j162rss74q5j1jbsskg9xs5kjp11gim8-lefthook-2.1.5",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/j162rss74q5j1jbsskg9xs5kjp11gim8-lefthook-2.1.5"
+        }
+      }
+    },
     "nodejs@latest": {
       "last_modified": "2026-04-23T13:07:47Z",
       "plugin_version": "0.0.2",
@@ -47,6 +99,166 @@
             }
           ],
           "store_path": "/nix/store/qvw3cs7p2aipxsmyvwf9xr5ffvmwjkh1-nodejs-25.9.0"
+        }
+      }
+    },
+    "podman-compose@latest": {
+      "last_modified": "2026-04-23T13:07:47Z",
+      "resolved": "github:NixOS/nixpkgs/01fbdeef22b76df85ea168fbfe1bfd9e63681b30#podman-compose",
+      "source": "devbox-search",
+      "version": "1.5.0",
+      "systems": {
+        "aarch64-darwin": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/qawvknqw0rbfbrqf26k4vpmqnm05clil-podman-compose-1.5.0",
+              "default": true
+            },
+            {
+              "name": "dist",
+              "path": "/nix/store/40ppx7bsh6h3im22na3shml91vq2xrnw-podman-compose-1.5.0-dist"
+            }
+          ],
+          "store_path": "/nix/store/qawvknqw0rbfbrqf26k4vpmqnm05clil-podman-compose-1.5.0"
+        },
+        "aarch64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/7i0sdf4259r0hdpc37y0pnr3hijbms59-podman-compose-1.5.0",
+              "default": true
+            },
+            {
+              "name": "dist",
+              "path": "/nix/store/crjq5iz3ll827jc3vr6pbwrpcsffa760-podman-compose-1.5.0-dist"
+            }
+          ],
+          "store_path": "/nix/store/7i0sdf4259r0hdpc37y0pnr3hijbms59-podman-compose-1.5.0"
+        },
+        "x86_64-darwin": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/whf1ydbl8l1sigykcdcsrgp9kc4frj22-podman-compose-1.5.0",
+              "default": true
+            },
+            {
+              "name": "dist",
+              "path": "/nix/store/w5xxmswlmm71w5053jky4m35qj5sdav3-podman-compose-1.5.0-dist"
+            }
+          ],
+          "store_path": "/nix/store/whf1ydbl8l1sigykcdcsrgp9kc4frj22-podman-compose-1.5.0"
+        },
+        "x86_64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/5c21l0rjgc256bmfzhpkpcg8pkxxmf06-podman-compose-1.5.0",
+              "default": true
+            },
+            {
+              "name": "dist",
+              "path": "/nix/store/yviw46jragyaxgqmgf5r4wrblzqz91hi-podman-compose-1.5.0-dist"
+            }
+          ],
+          "store_path": "/nix/store/5c21l0rjgc256bmfzhpkpcg8pkxxmf06-podman-compose-1.5.0"
+        }
+      }
+    },
+    "prettier@latest": {
+      "last_modified": "2026-04-23T13:07:47Z",
+      "resolved": "github:NixOS/nixpkgs/01fbdeef22b76df85ea168fbfe1bfd9e63681b30#prettier",
+      "source": "devbox-search",
+      "version": "3.6.2",
+      "systems": {
+        "aarch64-darwin": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/knbvzb4pjrnczbqa46qav0qav24a1ik3-prettier-3.6.2",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/knbvzb4pjrnczbqa46qav0qav24a1ik3-prettier-3.6.2"
+        },
+        "aarch64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/lgrfjzfzqsf377w1qgw5ppp98jwd7xjj-prettier-3.6.2",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/lgrfjzfzqsf377w1qgw5ppp98jwd7xjj-prettier-3.6.2"
+        },
+        "x86_64-darwin": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/2hrxz98f09l2l45l28aimn43475xb5fb-prettier-3.6.2",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/2hrxz98f09l2l45l28aimn43475xb5fb-prettier-3.6.2"
+        },
+        "x86_64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/981pqf7wq6p2m4g6yvrkb1d06gsh8z32-prettier-3.6.2",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/981pqf7wq6p2m4g6yvrkb1d06gsh8z32-prettier-3.6.2"
+        }
+      }
+    },
+    "taplo@latest": {
+      "last_modified": "2026-04-23T13:07:47Z",
+      "resolved": "github:NixOS/nixpkgs/01fbdeef22b76df85ea168fbfe1bfd9e63681b30#taplo",
+      "source": "devbox-search",
+      "version": "0.10.0",
+      "systems": {
+        "aarch64-darwin": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/vz82zh4mjryyvwbkfx4i8ddl3wfjbkr5-taplo-0.10.0",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/vz82zh4mjryyvwbkfx4i8ddl3wfjbkr5-taplo-0.10.0"
+        },
+        "aarch64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/rikm5h2s16db67ylb1a1q3wihzvl9853-taplo-0.10.0",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/rikm5h2s16db67ylb1a1q3wihzvl9853-taplo-0.10.0"
+        },
+        "x86_64-darwin": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/r3ccbxbf86pjzv8nf46s9s0kcgl08912-taplo-0.10.0",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/r3ccbxbf86pjzv8nf46s9s0kcgl08912-taplo-0.10.0"
+        },
+        "x86_64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/apnl40iw6nrfrxs616qwpl7b0fs7fl5k-taplo-0.10.0",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/apnl40iw6nrfrxs616qwpl7b0fs7fl5k-taplo-0.10.0"
         }
       }
     }

@@ -11,5 +11,5 @@
       ]
     }
   },
-  "include": ["path:../base.json"]
+  "include": ["path:.."]
 }
