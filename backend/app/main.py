@@ -2,6 +2,7 @@ from fastapi import Depends, FastAPI
 from sqlalchemy import text  # SQL string wrapper
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api import auth, users
 from app.core.config import settings
 from app.db.session import get_db
 
@@ -21,3 +22,7 @@ async def health(db: AsyncSession = Depends(get_db)) -> dict:
     """
     await db.execute(text("SELECT 1"))  # Simple round trip check
     return {"status": "ok", "db": "connected", "env": settings.APP_ENV}
+
+
+app.include_router(auth.router)
+app.include_router(users.router)

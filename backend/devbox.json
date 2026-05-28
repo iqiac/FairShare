@@ -1,20 +1,18 @@
 {
   "$schema": "https://raw.githubusercontent.com/jetify-com/devbox/0.16.0/.schema/devbox.schema.json",
-  "packages": [
-    "uv@latest",
-    "postgresql@latest"
-  ],
+  "packages": ["uv@latest", "postgresql@latest"],
   "shell": {
     "init_hook": ["echo 'Welcome to devbox!' > /dev/null"],
     "scripts": {
-      "test":    ["uv run pytest"],
-      "lint":    ["uv run ruff check . && uv run ruff format --check ."],
-      "fmt":     ["uv run ruff format ."],
+      "test": ["uv run pytest"],
+      "lint": ["uv run ruff check . && uv run ruff format --check ."],
+      "fmt": ["uv run ruff format ."],
+      "dev": ["uv run fastapi dev app/main.py"],
       "migrate": ["uv run alembic upgrade head"],
       "migrate-sql": [
         "uv run alembic upgrade head --sql > migrations_$(date +%Y%m%d_%H%M%S).sql"
       ],
-      "migrate-down":  ["uv run alembic downgrade -1"],
+      "migrate-down": ["uv run alembic downgrade -1"],
       "migration-gen": ["uv run alembic revision --autogenerate -m \"$1\""]
     }
   },
