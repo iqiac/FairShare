@@ -7,8 +7,9 @@ pre-push:
   parallel: true
   jobs:
     - name: backend-test
+      root: backend
       glob: "backend/**/*.py"
-      run: devbox run --config backend/devbox.json test
+      run: devbox run test
 
 #     - name: packages audit
 #       tags:
@@ -26,9 +27,9 @@ pre-commit:
   parallel: true
   jobs:
     - name: backend-lint
+      root: backend
       glob: "backend/**/*.py"
-      run: devbox run --config backend/devbox.json lint
-
+      run: devbox run lint
 #     - run: yarn eslint {staged_files}
 #       glob: "*.{js,ts,jsx,tsx}"
 #
