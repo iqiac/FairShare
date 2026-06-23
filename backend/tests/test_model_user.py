@@ -1,5 +1,6 @@
 import uuid
 
+from app.models.group import Group, GroupMember  # noqa: F401 - needed for mapper config
 from app.models.user import User
 
 

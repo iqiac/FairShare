@@ -15,7 +15,7 @@ class UserLogin(BaseModel):
 
 
 class UserOut(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(from_attributes=True)  # Access non-dict input
 
     id: uuid.UUID
     username: str
