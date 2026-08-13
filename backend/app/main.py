@@ -1,9 +1,11 @@
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, Request
+from fastapi.responses import JSONResponse
 from sqlalchemy import text  # SQL string wrapper
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api import auth, groups, users
 from app.core.config import settings
+from app.core.exceptions import AppError
 from app.db.session import get_db
 
 # Create ASGI application object
@@ -12,6 +14,14 @@ app = FastAPI(
     version="0.1.0",
     debug=settings.DEBUG,
 )
+
+
+@app.exception_handler(AppError)
+def handle_app_error(request: Request, err: AppError):
+    return JSONResponse(
+        status_code=err.status_code,
+        content={"detail": err.detail},
+    )
 
 
 @app.get("/health")

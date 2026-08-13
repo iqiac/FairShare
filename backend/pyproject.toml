@@ -22,6 +22,8 @@ dependencies = [
 [dependency-groups]
 dev = ["pytest>=9.0.3", "ruff>=0.15.12", "ty>=0.0.34"]
 
+[tool.uv]
+python-preference = "only-managed"
 
 [tool.pytest.ini_options]
 anyio_mode = "auto"   # Automatically assume @pytest.mark.anyio decorator
