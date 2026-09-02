@@ -47,3 +47,31 @@ class NotGroupAdminError(AppError):
 class InvalidInviteTokenError(AppError):
     status_code = 404
     detail = "Invite link is invalid or expired"
+
+
+class ValidationError(AppError):
+    status_code = 422
+
+    def __init__(self, detail: str):
+        self.detail = detail
+        super().__init__(detail)
+
+
+class ExpenseNotFoundError(AppError):
+    status_code = 404
+    detail = "Expense not found"
+
+
+class InvalidExpenseParticipantError(AppError):
+    status_code = 422
+    detail = "All payers and shares must be members of the group"
+
+
+class GroupHasExpensesError(AppError):
+    # NOTE: temporary. Blocks deletion whenever ANY expense exists for the group.
+    #       Replace with real balance check once the debt/balance service exists
+    status_code = 409
+    detail = (
+        "Cannot delete group: it has expense records. "
+        "Settle all balances before deleting."
+    )

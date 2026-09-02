@@ -1,0 +1,47 @@
+import uuid
+
+from fastapi import APIRouter, Depends, status
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.deps import get_current_user
+from app.db.session import get_db
+from app.models.user import User
+from app.schemas.expense import ExpenseCreate, ExpenseOut
+from app.services import expense_service
+from app.services.expense_service import PayerInput, ShareInput
+
+router = APIRouter(prefix="/expenses", tags=["expenses"])
+
+
+@router.post("", response_model=ExpenseOut, status_code=status.HTTP_201_CREATED)
+async def create_expense(
+    body: ExpenseCreate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    return await expense_service.create(
+        db,
+        group_id=body.group_id,
+        current_user=current_user,
+        description=body.description,
+        amount=body.amount,
+        currency=body.currency,
+        split_type=body.split_type,
+        payers=[
+            PayerInput(user_id=p.user_id, amount_paid=p.amount_paid)
+            for p in body.payers
+        ],
+        participant_ids=body.participant_ids,
+        raw_shares=[ShareInput(user_id=s.user_id, value=s.value) for s in body.shares]
+        if body.shares
+        else None,
+    )
+
+
+@router.get("/group/{group_id}", response_model=list[ExpenseOut])
+async def list_group_expenses(
+    group_id: uuid.UUID,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    return await expense_service.list_by_group(db, group_id, current_user)

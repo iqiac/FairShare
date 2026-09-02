@@ -1,11 +1,13 @@
 import uuid
 
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.core.exceptions import (
     AlreadyGroupMemberError,
+    GroupHasExpensesError,
     GroupNotFoundError,
     InvalidInviteTokenError,
     NotGroupAdminError,
@@ -108,6 +110,13 @@ async def delete(
         raise NotGroupAdminError()
 
     await db.delete(group)
+
+    # NOTE: temporary. Blocks deletion whenever ANY expense exists for the group.
+    #       Replace with real balance check once the debt/balance service exists
+    try:
+        await db.flush()
+    except IntegrityError as e:
+        raise GroupHasExpensesError() from e
 
 
 async def regenerate_invite_token(

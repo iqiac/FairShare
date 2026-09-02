@@ -1,0 +1,209 @@
+import uuid
+from dataclasses import dataclass
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.exceptions import (
+    ExpenseNotFoundError,
+    InvalidExpenseParticipantError,
+    ValidationError,
+)
+from app.models.expense import Expense, ExpensePayer, ExpenseShare, SplitType
+from app.models.group import Group
+from app.models.user import User
+from app.services import group_service
+
+
+@dataclass
+class PayerInput:
+    user_id: uuid.UUID
+    amount_paid: int  # cents
+
+
+@dataclass
+class ShareInput:
+    user_id: uuid.UUID
+    # cents for exact, basis points (0-10000) for percentage, ignored for equal
+    value: int
+
+
+# --------------------------------------------------------------------------------------
+# Pure calculation functions (no db access)
+# --------------------------------------------------------------------------------------
+
+
+def validate_payers(payers: list[PayerInput], total_amount: int) -> None:
+    if not payers:
+        raise ValidationError("At least one payer is required")
+    paid_sum = sum(p.amount_paid for p in payers)
+    if paid_sum != total_amount:
+        raise ValidationError(
+            f"Payer amounts ({paid_sum}) must sum to expense total ({total_amount})"
+        )
+
+
+def compute_equal_shares(
+    user_ids: list[uuid.UUID], total_amount: int
+) -> list[ShareInput]:
+    """
+    Split total_amount evenly across user_ids in integer cents.
+    Remainder cents are distributed one-by-one to first N users,
+    so the sum always equals total_amount exactly.
+    """
+    if not user_ids:
+        raise ValidationError("At least one participant is required for equal split")
+
+    n = len(user_ids)
+    base = total_amount // n
+    remainder = total_amount % n
+
+    shares = []
+    for i, uid in enumerate(user_ids):
+        amount = base + (1 if i < remainder else 0)
+        shares.append(ShareInput(user_id=uid, value=amount))
+    return shares
+
+
+def validate_exact_shares(shares: list[ShareInput], total_amount: int) -> None:
+    if not shares:
+        raise ValidationError("At least one share is required")
+    share_sum = sum(s.value for s in shares)
+    if share_sum != total_amount:
+        raise ValidationError(
+            f"Exact shares ({share_sum}) must sum to expense total ({total_amount})"
+        )
+
+
+def compute_percentage_shares(
+    shares: list[ShareInput], total_amount: int
+) -> list[ShareInput]:
+    """
+    shares[i].value is basis points (10000 = 100%, 2500 = 25%).
+    Must sum to exactly 10000. Converts to cents using largest remainder
+    method (Hamilton's method): each share gets floor(total * bp / 10000),
+    then leftover cents go to whichever shares had the largest fractional
+    remainder from that division - i.e. whoever was rounded down the most.
+    """
+    if not shares:
+        raise ValidationError("At least one share is required")
+
+    bp_sum = sum(s.value for s in shares)
+    if bp_sum != 10000:
+        raise ValidationError(f"Percentages must sum to 100% (got {bp_sum / 100}%)")
+
+    scaled = [total_amount * s.value for s in shares]
+    floors = [v // 10000 for v in scaled]
+    remainders = [v % 10000 for v in scaled]
+
+    leftover = total_amount - sum(floors)
+
+    # Largest fractional remainder first
+    order = sorted(range(len(shares)), key=lambda i: remainders[i], reverse=True)
+
+    result = [
+        ShareInput(user_id=s.user_id, value=floors[i]) for i, s in enumerate(shares)
+    ]
+    for i in range(leftover):
+        result[order[i]].value += 1
+
+    return result
+
+
+def build_shares(
+    split_type: SplitType,
+    total_amount: int,
+    participant_ids: list[uuid.UUID] | None = None,
+    raw_shares: list[ShareInput] | None = None,
+) -> list[ShareInput]:
+    """Single entry point the API layer calls - dispatches by split type."""
+    match split_type:
+        case SplitType.EQUAL:
+            return compute_equal_shares(participant_ids or [], total_amount)
+        case SplitType.EXACT:
+            validate_exact_shares(raw_shares or [], total_amount)
+            return raw_shares or []
+        case SplitType.PERCENTAGE:
+            return compute_percentage_shares(raw_shares or [], total_amount)
+
+
+# --------------------------------------------------------------------------------------
+# DB-aware functions (persistence, authorization)
+# --------------------------------------------------------------------------------------
+
+
+def _assert_participants_are_members(
+    group: Group,
+    payers: list[PayerInput],
+    participant_ids: list[uuid.UUID] | None,
+    raw_shares: list[ShareInput] | None,
+) -> None:
+    member_ids = {m.user_id for m in group.members}
+    involved = {p.user_id for p in payers}
+    involved |= set(participant_ids or [])
+    involved |= {s.user_id for s in (raw_shares or [])}
+    if not involved <= member_ids:
+        raise InvalidExpenseParticipantError()
+
+
+async def create(
+    db: AsyncSession,
+    group_id: uuid.UUID,
+    current_user: User,
+    description: str,
+    amount: int,
+    currency: str,
+    split_type: SplitType,
+    payers: list[PayerInput],
+    participant_ids: list[uuid.UUID] | None = None,
+    raw_shares: list[ShareInput] | None = None,
+) -> Expense:
+    group = await group_service.get_detail(db, group_id, current_user)
+    _assert_participants_are_members(group, payers, participant_ids, raw_shares)
+
+    validate_payers(payers, amount)
+    computed_shares = build_shares(
+        split_type=split_type,
+        total_amount=amount,
+        participant_ids=participant_ids,
+        raw_shares=raw_shares,
+    )
+
+    expense = Expense(
+        group_id=group_id,
+        description=description,
+        amount=amount,
+        currency=currency,
+        split_type=split_type,
+        created_by=current_user.id,
+    )
+    expense.payers = [
+        ExpensePayer(user_id=p.user_id, amount_paid=p.amount_paid) for p in payers
+    ]
+    expense.shares = [
+        ExpenseShare(user_id=s.user_id, amount_owed=s.value) for s in computed_shares
+    ]
+
+    db.add(expense)
+    await db.flush()
+    await db.refresh(expense, attribute_names=["payers", "shares"])
+    return expense
+
+
+async def get_by_id(db: AsyncSession, expense_id: uuid.UUID) -> Expense:
+    expense = await db.scalar(select(Expense).where(Expense.id == expense_id))
+    if not expense:
+        raise ExpenseNotFoundError()
+    return expense
+
+
+async def list_by_group(
+    db: AsyncSession, group_id: uuid.UUID, current_user: User
+) -> list[Expense]:
+    await group_service.get_detail(db, group_id, current_user)
+    result = await db.scalars(
+        select(Expense)
+        .where(Expense.group_id == group_id)
+        .order_by(Expense.created_at.desc())
+    )
+    return list(result.all())

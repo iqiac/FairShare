@@ -45,7 +45,7 @@ flowchart TD
 | Entrypoint | `app/main.py` | Creates the FastAPI app, mounts routers, registers exception handlers |
 | Schemas | `app/schemas/` | Pydantic models - validate incoming data, shape outgoing JSON |
 | Routes | `app/api/` | HTTP handlers - parse request, call a service, return the result. No DB queries, no business logic |
-| Services | `app/services/` | Business logic + all DB queries - one module per domain (auth, groups). Raises domain exceptions on failure |
+| Services | `app/services/` | Business logic + all DB queries - one module per domain (auth, groups, expenses). Raises domain exceptions on failure |
 | Core | `app/core/` | Stateless logic - security (JWT, argon2), settings, shared dependencies (`get_current_user`), domain exceptions |
 | Data | `app/models/` + `app/db/` | SQLAlchemy ORM models, async engine, session factory, Alembic migrations |
 
@@ -62,28 +62,31 @@ flowchart TD
 | `GET` | `/groups/{id}` | Yes | Group detail + members |
 | `POST` | `/groups/join/{token}` | Yes | Join via invite link |
 | `POST` | `/groups/{group_id}/invite/regenerate` | Yes | Regenerate invite link |
-| `DELETE` | `/groups/{id}` | Yes | Delete group (admin only) |
+| `DELETE` | `/groups/{id}` | Yes | Delete group (admin only, blocked if group has expenses - see below) |
+| `POST` | `/expenses` | Yes | Create expense (equal/exact/percentage split, multiple payers) |
+| `GET` | `/expenses/group/{group_id}` | Yes | List expenses for a group |
 
 ## Key design decisions
 
-- **Fully async**: `asyncpg` driver, `async_sessionmaker`, no sync SQLAlchemy anywhere.
-  - Avoids subtle bugs from mixing sync and async code in a single FastAPI app.
+- **Fully async SQLAlchemy** — see [ADR-003](adr/003_async-sqlalchemy.md).
 - **Schemas ≠ models**: Pydantic schemas and SQLAlchemy models are kept strictly separate.
   - The DB shape and the API shape evolve independently; passwords never leak into responses.
-- **`api/` ≠ `services/`**: routes never touch SQLAlchemy directly; all queries and business rules live in `app/services/`.
-  - Routes stay a thin HTTP layer: parse input, call one service function, return the result.
-  - Services have no FastAPI or HTTP imports, so they're reusable outside a request context and testable without spinning up the app.
-- **Domain exceptions over `HTTPException`**: services raise typed exceptions (`GroupNotFoundError`, `InvalidCredentialsError`, etc.) that subclass `AppError` and carry their own `status_code` and `detail`.
-  - A single `@app.exception_handler(AppError)` in `main.py` maps every domain exception to its HTTP response — adding a new exception type never requires touching `main.py`.
-  - Keeps the api layer free of `raise HTTPException(...)` calls scattered across route handlers.
+- **Service layer separates routes from business logic and DB queries** — see [ADR-007](adr/007_service-layer.md).
+- **Domain exceptions over `HTTPException`** — see [ADR-008](adr/008_domain-exceptions.md).
 - **`get_db` as dependency**: every route that needs the DB declares `db: AsyncSession = Depends(get_db)`.
   - The session commits on success, rolls back on any exception, and is never shared across requests.
 - **`get_current_user` as dependency**: any route that requires auth simply declares `user: User = Depends(get_current_user)`.
   - Auth logic — token decoding, UUID validation, active-user check — lives in one place and delegates the actual DB lookup to `user_service.get_by_id`.
+- **Money as integer cents; multi-payer, multi-split-type expenses** — see [ADR-009](adr/009_money-as-cents-multi-payer-splits.md).
+- **Percentage splits use the largest remainder method, not size-based rounding** — leftover cents go to the largest rounding remainder, not the largest share. See [data-model.md](data-model.md#splitting-logic) for the worked example.
 - **Explicit FK cascade strategy**:
-  - `ON DELETE RESTRICT` on `groups.admin_id` prevents silent data loss when an admin deletes their account.
+  - `ON DELETE RESTRICT` on `groups.admin_id` — see [ADR-005](adr/005_restrict-admin-fk.md).
   - `ON DELETE CASCADE` on `group_members` cleans up memberships automatically.
+  - `expenses.group_id`, `expenses.created_by`, and the `user_id` FKs on `expense_payers`/`expense_shares` have no `ON DELETE` clause, so Postgres defaults to blocking the delete (`NO ACTION`) whenever a related expense row exists. This is deliberate, not an oversight: financial records should never silently disappear via a cascade.
   - Business-rule checks (open debts, ownership transfer) are enforced at the application layer before the DB constraint is reached.
+- **Explicit flush to translate FK violations into domain exceptions** *(planned — see note below)*: when a service performs a delete that could hit a DB-level `RESTRICT`/`NO ACTION` constraint (e.g. `group_service.delete`), it should call `await db.flush()` immediately after `db.delete(...)` and catch `IntegrityError` there, rather than letting the constraint violation surface later at commit time in `get_db()`. This keeps the API layer returning clean domain errors (`409 GroupHasExpensesError`) instead of a raw 500.
+  - **Status**: designed but not yet confirmed applied to `group_service.py`, and not covered by a test. Treat this section as the intended behavior until verified.
+  - **Interim scope** (once applied): deleting a group is blocked whenever *any* expense record exists for it, not only when there's an unsettled balance. This is intentionally conservative until the debt/balance calculation service (planned for a later slice) exists — at that point, this check will be tightened to only block on a non-zero balance.
 
 See [docs/adr/](adr/).
 

@@ -7,6 +7,11 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 from alembic import context
 from app.core.config import settings
 from app.db.session import Base
+from app.models.expense import (  # noqa: F401
+    Expense,
+    ExpensePayer,
+    ExpenseShare,
+)
 from app.models.group import Group, GroupMember  # noqa: F401
 from app.models.user import User  # noqa: F401
 
