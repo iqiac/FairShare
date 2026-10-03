@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, Field
 
 
 class GroupCreate(BaseModel):
@@ -9,7 +9,7 @@ class GroupCreate(BaseModel):
 
 
 class MemberOut(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
+    model_config = {"from_attributes": True}
 
     user_id: uuid.UUID
     username: str
@@ -17,7 +17,7 @@ class MemberOut(BaseModel):
 
 
 class GroupOut(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
+    model_config = {"from_attributes": True}
 
     id: uuid.UUID
     name: str

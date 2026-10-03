@@ -1,4 +1,4 @@
-# ADR-009: Store money as integer cents; support multiple payers and thress split types
+# ADR-006: Store money as integer cents; support multiple payers and three split types
 
 **Date:** Sep 2026
 
@@ -9,7 +9,7 @@ the original total, regardless of how many people are involved or how uneven the
 is. This requires deciding how money is represented (`float`, `Numeric`, or integer
 cents), and whether an expense can have more than one payer and more than one way of
 being split.
- 
+
 ## Decision
 Store all monetary values as `int` cents (`expenses.amount`, `expense_payers.amount_paid`,
 `expense_shares.amount_owed`). Support multiple payers per expense via a separate
@@ -17,7 +17,7 @@ Store all monetary values as `int` cents (`expenses.amount`, `expense_payers.amo
 `expenses.split_type`, all persisted as `expense_shares` rows regardless of which type
 produced them. Percentages are supplied as basis points (10000 = 100%), not decimals,
 for the same reason amounts are cents rather than floats.
- 
+
 ## Alternatives considered
 
 - **`Numeric`/`Decimal` columns**: avoids the worst float rounding issues, but still
@@ -33,9 +33,7 @@ for the same reason amounts are cents rather than floats.
 
 - All money arithmetic in the codebase is exact integer arithmetic — no floating-point
   rounding risk anywhere in split or balance logic.
-- Cents must be converted to a display format at the API boundary; this happens in one
-  place (response serialization), not scattered through business logic.
+- Amounts are sent over the wire as integer cents; formatting for display is the client's job. No conversion happens server-side.
 - `expense_payers` and `expense_shares` being separate tables means payers and owers can
   be different people for the same expense, which multi-payer support requires.
-- Multi-currency support isn't addressed here — minor-unit conventions differ by
-  currency and would need explicit handling later.
+- Per-currency handling of balances is covered separately in [ADR-007](007_per-currency-balances.md)

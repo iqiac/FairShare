@@ -78,5 +78,9 @@ class GroupMember(Base):
     group: Mapped[Group] = relationship(back_populates="members")
     user: Mapped[User] = relationship(back_populates="group_memberships")
 
+    @property
+    def username(self) -> str:
+        return self.user.username
+
     def __repr__(self) -> str:
         return f"<GroupMember group_id={self.group_id} user_id={self.user_id}>"

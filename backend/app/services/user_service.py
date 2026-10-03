@@ -10,24 +10,21 @@ from app.core.exceptions import (
 )
 from app.core.security import create_access_token, hash_password, verify_password
 from app.models.user import User
-from app.schemas.user import TokenOut, UserLogin, UserRegister
 
 
-async def create(db: AsyncSession, body: UserRegister) -> User:
+async def create(db: AsyncSession, *, username: str, email: str, password: str) -> User:
     existing: User | None = await db.scalar(
-        select(User).where(
-            (User.email == body.email) | (User.username == body.username)
-        )
+        select(User).where((User.email == email) | (User.username == username))
     )
     if existing:
-        if existing.email == body.email:
+        if existing.email == email:
             raise EmailAlreadyRegisteredError()
         raise UsernameTakenError()
 
     user = User(
-        username=body.username,
-        email=body.email,
-        hashed_password=hash_password(body.password),
+        username=username,
+        email=email,
+        hashed_password=hash_password(password),
     )
     db.add(user)
     await db.flush()  # UUID assigned
@@ -35,20 +32,19 @@ async def create(db: AsyncSession, body: UserRegister) -> User:
     # Commit done in get_db afterwards
 
 
-async def authenticate(db: AsyncSession, body: UserLogin) -> TokenOut:
+async def authenticate(db: AsyncSession, *, identifier: str, password: str) -> str:
+    """Verify credentials and return a signed access token."""
     user: User | None = await db.scalar(
-        select(User).where(
-            (User.email == body.identifier) | (User.username == body.identifier)
-        )
+        select(User).where((User.email == identifier) | (User.username == identifier))
     )
     if (
         not user
         or not user.is_active
-        or not verify_password(body.password, user.hashed_password)
+        or not verify_password(password, user.hashed_password)
     ):
         raise InvalidCredentialsError()
 
-    return TokenOut(access_token=create_access_token(subject=user.id))
+    return create_access_token(subject=user.id)
 
 
 async def get_by_id(db: AsyncSession, user_id: uuid.UUID) -> User | None:

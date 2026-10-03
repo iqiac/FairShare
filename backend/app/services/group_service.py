@@ -7,21 +7,15 @@ from sqlalchemy.orm import selectinload
 
 from app.core.exceptions import (
     AlreadyGroupMemberError,
-    GroupHasExpensesError,
+    GroupHasUnsettledBalancesError,
     GroupNotFoundError,
     InvalidInviteTokenError,
+    InvariantViolationError,
     NotGroupAdminError,
 )
 from app.models.group import Group, GroupMember
 from app.models.user import User
-from app.schemas.group import GroupCreate
-
-
-async def get_by_id(db: AsyncSession, group_id: uuid.UUID) -> Group:
-    group: Group | None = await db.scalar(select(Group).where(Group.id == group_id))
-    if not group:
-        raise GroupNotFoundError()
-    return group
+from app.services import balance_service
 
 
 async def get_user_groups(
@@ -61,10 +55,10 @@ async def get_detail(
 
 async def create(
     db: AsyncSession,
-    body: GroupCreate,
+    name: str,
     current_user: User,
 ) -> Group:
-    group = Group(name=body.name, admin_id=current_user.id)
+    group = Group(name=name, admin_id=current_user.id)
     db.add(group)
     await db.flush()  # Populate group.id before adding membership
 
@@ -102,29 +96,33 @@ async def join(
 
 async def delete(
     db: AsyncSession,
-    group_id: uuid.UUID,
+    group: Group,
     current_user: User,
 ) -> None:
-    group = await get_by_id(db, group_id)
+    """Delete an already authorized group, if current_user is its admin and
+    every balance is settled. Expense history cascades away with it."""
     if group.admin_id != current_user.id:
         raise NotGroupAdminError()
 
+    balances = await balance_service.get_group_balances(db, group)
+    if any(amount != 0 for by_user in balances.values() for amount in by_user.values()):
+        raise GroupHasUnsettledBalancesError()
+
     await db.delete(group)
 
-    # NOTE: temporary. Blocks deletion whenever ANY expense exists for the group.
-    #       Replace with real balance check once the debt/balance service exists
     try:
         await db.flush()
     except IntegrityError as e:
-        raise GroupHasExpensesError() from e
+        raise InvariantViolationError(
+            "Group delete blocked by a constraint despite settled balances"
+        ) from e
 
 
-async def regenerate_invite_token(
-    db: AsyncSession,
-    group_id: uuid.UUID,
+def regenerate_invite_token(
+    group: Group,
     current_user: User,
 ) -> Group:
-    group = await get_by_id(db, group_id)
+    """Replace invite token of an already authorized group. Admin only."""
     if group.admin_id != current_user.id:
         raise NotGroupAdminError()
 

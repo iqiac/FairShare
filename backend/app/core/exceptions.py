@@ -64,14 +64,17 @@ class ExpenseNotFoundError(AppError):
 
 class InvalidExpenseParticipantError(AppError):
     status_code = 422
-    detail = "All payers and shares must be members of the group"
+    detail = "All payers and shares must be active members of the group"
 
 
-class GroupHasExpensesError(AppError):
-    # NOTE: temporary. Blocks deletion whenever ANY expense exists for the group.
-    #       Replace with real balance check once the debt/balance service exists
+class GroupHasUnsettledBalancesError(AppError):
     status_code = 409
-    detail = (
-        "Cannot delete group: it has expense records. "
-        "Settle all balances before deleting."
-    )
+    detail = "Cannot delete group: balances are not settled. Settle up before deleting."
+
+
+class InvariantViolationError(AppError):
+    status_code = 500
+
+    def __init__(self, detail: str):
+        self.detail = detail
+        super().__init__(detail)

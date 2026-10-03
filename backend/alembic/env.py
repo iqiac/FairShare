@@ -35,7 +35,10 @@ target_metadata = Base.metadata
 # my_important_option = config.get_main_option("my_important_option")
 # ... etc.
 # Inject DB URL from .env or Pydantic settings, escape % for configparser
-config.set_main_option("sqlalchemy.url", settings.database_url.replace("%", "%%"))
+config.set_main_option(
+    "sqlalchemy.url",
+    settings.database_url.render_as_string(hide_password=False).replace("%", "%%"),
+)
 
 
 # alembic upgrade head --sql > migration_file.sql to review the SQL statements

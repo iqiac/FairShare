@@ -2,6 +2,7 @@ import os
 
 import pytest
 from httpx import ASGITransport, AsyncClient
+from sqlalchemy import event
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import StaticPool
 
@@ -31,10 +32,19 @@ async def engine():
         kwargs["connect_args"] = {"check_same_thread": False}  # Disable for async
         kwargs["poolclass"] = StaticPool  # Connections share single in-memory SQLite DB
     engine = create_async_engine(url=TEST_DATABASE_URL, **kwargs)
-    async with engine.begin() as conn:
-        await conn.run_sync(
-            Base.metadata.create_all  # Create tables defined by SQLAlchemy
-        )
+
+    if IS_SQLITE:
+        # SQLite ignores foreign keys unless asked per connection, so cascades and FK
+        # constraints would silently do nothing here while working on Postgres in CI
+        @event.listens_for(engine.sync_engine, "connect")
+        def _enable_foreign_keys(dbapi_conn, _):
+            cursor = dbapi_conn.cursor()
+            cursor.execute("PRAGMA foreign_keys=ON")
+            cursor.close()
+
+        async with engine.begin() as conn:
+            await conn.run_sync(Base.metadata.create_all)
+    # Postgres: schema comes from Alembic, so drift fails loudly
     yield engine
     await engine.dispose()  # Close all connections
 
@@ -49,7 +59,7 @@ async def db_session(engine):
 
 @pytest.fixture
 async def client(db_session: AsyncSession):
-    """AsyncClienct with DB dependency overridden to use test session."""
+    """AsyncClient with DB dependency overridden to use test session."""
 
     def override_get_db():
         yield db_session
