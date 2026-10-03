@@ -1,6 +1,6 @@
-# ADR-007: Service layer between API routes and models
+# ADR-005: Service layer between API routes and models
 
-**Date:** August 2026
+**Date:** Aug 2026
 
 ## Context
 
@@ -16,10 +16,10 @@ Introduce `app/services/`, one module per domain (`user_service.py`, `group_serv
 All SQLAlchemy queries and business rules live there. `app/api/` route handlers only:
 
 - parse and validate the request via a Pydantic schema (validation itself stays in `schemas/`)
-- call a single service function
+- call one or more service functions
 - return the result, letting FastAPI serialize it via `response_model`
 
-Route handlers never import `sqlalchemy` or construct a `select()` statement.
+Route handlers never build queries. They receive an AsyncSession from get_db and pass it to services, but never call select() or use the session themselves.
 
 ## Alternatives considered
 
@@ -34,8 +34,7 @@ Route handlers never import `sqlalchemy` or construct a `select()` statement.
 ## Consequences
 
 - Route handlers are short and read as a sequence of steps: parse → call service → return.
-- Services are plain async functions taking `AsyncSession` and typed arguments — testable
-  directly, without HTTP or FastAPI in the loop.
-- Every new domain (expenses, settlements) follows the same shape: a service module first,
+- Services are plain functions taking typed arguments, plus an AsyncSession when they touch the database — testable directly, without HTTP or FastAPI in the loop.
+- Every new domain (expenses, balances) follows the same shape: a service module first,
   a thin route file second.
 - One additional file per domain compared to the inline approach — acceptable tradeoff.

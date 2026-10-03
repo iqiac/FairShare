@@ -1,26 +1,21 @@
 import uuid
 
 import pytest
+from helpers_db import build_group, build_user
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
 from app.models.group import Group, GroupMember
-from app.models.user import User
 
 
-async def _make_user(db_session, username="admin", email="admin@example.com") -> User:
-    user = User(
-        id=uuid.uuid7(),
-        username=username,
-        email=email,
-        hashed_password="dummy-hash",
-    )
-    db_session.add(user)
-    await db_session.flush()
-    return user
+async def test_foreign_keys_are_enforced(db_session):
+    db_session.add(GroupMember(group_id=uuid.uuid7(), user_id=uuid.uuid7()))
+    with pytest.raises(IntegrityError):
+        await db_session.flush()
 
 
 async def test_group_model_fields(db_session):
-    admin = await _make_user(db_session)
+    admin = await build_user(db_session)
 
     group = Group(name="Trip to Hell", admin_id=admin.id)
     db_session.add(group)
@@ -34,7 +29,7 @@ async def test_group_model_fields(db_session):
 
 
 async def test_group_invite_token_is_unique_per_group(db_session):
-    admin = await _make_user(db_session)
+    admin = await build_user(db_session, "admin")
 
     g1 = Group(name="Group 1", admin_id=admin.id)
     g2 = Group(name="Group 2", admin_id=admin.id)
@@ -45,7 +40,7 @@ async def test_group_invite_token_is_unique_per_group(db_session):
 
 
 async def test_group_member_model_fields(db_session):
-    admin = await _make_user(db_session)
+    admin = await build_user(db_session, "admin")
     group = Group(name="Trip to Hell", admin_id=admin.id)
     db_session.add(group)
     await db_session.flush()
@@ -60,7 +55,7 @@ async def test_group_member_model_fields(db_session):
 
 
 async def test_group_member_composite_pk_prevents_duplicate(db_session):
-    admin = await _make_user(db_session)
+    admin = await build_user(db_session, "admin")
     group = Group(name="Trip to Hell", admin_id=admin.id)
     db_session.add(group)
     await db_session.flush()
@@ -75,8 +70,8 @@ async def test_group_member_composite_pk_prevents_duplicate(db_session):
 
 
 async def test_group_relationship_loads_member(db_session):
-    admin = await _make_user(db_session)
-    other = await _make_user(db_session, username="friend", email="friend@example.com")
+    admin = await build_user(db_session, "admin")
+    other = await build_user(db_session, "friend")
 
     group = Group(name="Trip to Hell", admin_id=admin.id)
     db_session.add(group)
@@ -94,3 +89,18 @@ async def test_group_relationship_loads_member(db_session):
     assert len(group.members) == 2
     member_user_ids = {m.user_id for m in group.members}
     assert member_user_ids == {admin.id, other.id}
+
+
+async def test_deleting_group_deletes_its_members(db_session):
+    admin = await build_user(db_session, "admin")
+    other = await build_user(db_session, "friend")
+    group = await build_group(db_session, admin, extra_members=[other])
+    group_id = group.id
+
+    await db_session.delete(group)
+    await db_session.flush()
+
+    remaining = await db_session.scalars(
+        select(GroupMember).where(GroupMember.group_id == group_id)
+    )
+    assert remaining.all() == []

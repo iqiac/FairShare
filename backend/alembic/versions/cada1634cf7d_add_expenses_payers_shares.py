@@ -1,8 +1,8 @@
 """add expenses, payers, shares
 
-Revision ID: 46f7ffdd0564
+Revision ID: cada1634cf7d
 Revises: 2279f4fea5a1
-Create Date: 2026-08-26 22:23:46.117790
+Create Date: 2026-09-28 21:48:15.067774
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = '46f7ffdd0564'
+revision: str = 'cada1634cf7d'
 down_revision: Union[str, Sequence[str], None] = '2279f4fea5a1'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -31,7 +31,7 @@ def upgrade() -> None:
     sa.Column('created_by', sa.Uuid(), nullable=False),
     sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
     sa.ForeignKeyConstraint(['created_by'], ['users.id'], ),
-    sa.ForeignKeyConstraint(['group_id'], ['groups.id'], ),
+    sa.ForeignKeyConstraint(['group_id'], ['groups.id'], ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('id')
     )
     op.create_table('expense_payers',

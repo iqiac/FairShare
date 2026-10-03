@@ -5,7 +5,9 @@
     "init_hook": ["echo 'Welcome to devbox!' > /dev/null"],
     "scripts": {
       "test": ["uv run pytest"],
-      "lint": ["uv run ruff check . && uv run ruff format --check ."],
+      "lint": [
+        "uv run ruff check . && uv run ruff format --check . && uv run ty check"
+      ],
       "fmt": ["uv run ruff format ."],
       "dev": ["uv run fastapi dev app/main.py"],
       "migrate": ["uv run alembic upgrade head"],

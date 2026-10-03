@@ -3,7 +3,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import text  # SQL string wrapper
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api import auth, expenses, groups, users
+from app.api import auth, balances, expenses, groups, users
 from app.core.config import settings
 from app.core.exceptions import AppError
 from app.db.session import get_db
@@ -38,3 +38,4 @@ app.include_router(auth.router)
 app.include_router(groups.router)
 app.include_router(users.router)
 app.include_router(expenses.router)
+app.include_router(balances.router)

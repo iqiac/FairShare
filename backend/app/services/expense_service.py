@@ -3,6 +3,7 @@ from dataclasses import dataclass
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.core.exceptions import (
     ExpenseNotFoundError,
@@ -12,7 +13,6 @@ from app.core.exceptions import (
 from app.models.expense import Expense, ExpensePayer, ExpenseShare, SplitType
 from app.models.group import Group
 from app.models.user import User
-from app.services import group_service
 
 
 @dataclass
@@ -116,7 +116,7 @@ def build_shares(
     participant_ids: list[uuid.UUID] | None = None,
     raw_shares: list[ShareInput] | None = None,
 ) -> list[ShareInput]:
-    """Single entry point the API layer calls - dispatches by split type."""
+    """Single entry point for split math - dispatches by split type."""
     match split_type:
         case SplitType.EQUAL:
             return compute_equal_shares(participant_ids or [], total_amount)
@@ -128,27 +128,27 @@ def build_shares(
 
 
 # --------------------------------------------------------------------------------------
-# DB-aware functions (persistence, authorization)
+# DB-aware functions (persistence) - callers pass an already authorized Group
 # --------------------------------------------------------------------------------------
 
 
-def _assert_participants_are_members(
+def _assert_participants_are_active_members(
     group: Group,
     payers: list[PayerInput],
     participant_ids: list[uuid.UUID] | None,
     raw_shares: list[ShareInput] | None,
 ) -> None:
-    member_ids = {m.user_id for m in group.members}
+    active_member_ids = {m.user_id for m in group.members if m.user.is_active}
     involved = {p.user_id for p in payers}
     involved |= set(participant_ids or [])
     involved |= {s.user_id for s in (raw_shares or [])}
-    if not involved <= member_ids:
+    if not involved <= active_member_ids:
         raise InvalidExpenseParticipantError()
 
 
 async def create(
     db: AsyncSession,
-    group_id: uuid.UUID,
+    group: Group,
     current_user: User,
     description: str,
     amount: int,
@@ -158,8 +158,13 @@ async def create(
     participant_ids: list[uuid.UUID] | None = None,
     raw_shares: list[ShareInput] | None = None,
 ) -> Expense:
-    group = await group_service.get_detail(db, group_id, current_user)
-    _assert_participants_are_members(group, payers, participant_ids, raw_shares)
+    """Create an expense in an already authorized group.
+
+    `group` must have `members` and each member's `user` loaded (as returned
+    by get_authorized_group), since every payer and participant is checked
+    against the group's active members.
+    """
+    _assert_participants_are_active_members(group, payers, participant_ids, raw_shares)
 
     validate_payers(payers, amount)
     computed_shares = build_shares(
@@ -170,7 +175,7 @@ async def create(
     )
 
     expense = Expense(
-        group_id=group_id,
+        group_id=group.id,
         description=description,
         amount=amount,
         currency=currency,
@@ -197,13 +202,11 @@ async def get_by_id(db: AsyncSession, expense_id: uuid.UUID) -> Expense:
     return expense
 
 
-async def list_by_group(
-    db: AsyncSession, group_id: uuid.UUID, current_user: User
-) -> list[Expense]:
-    await group_service.get_detail(db, group_id, current_user)
+async def list_by_group(db: AsyncSession, group: Group) -> list[Expense]:
     result = await db.scalars(
         select(Expense)
-        .where(Expense.group_id == group_id)
+        .where(Expense.group_id == group.id)
+        .options(selectinload(Expense.payers), selectinload(Expense.shares))
         .order_by(Expense.created_at.desc())
     )
     return list(result.all())

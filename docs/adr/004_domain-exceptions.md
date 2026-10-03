@@ -1,10 +1,10 @@
-# ADR-008: Self-contained domain exceptions over HTTPException in services
+# ADR-004: Self-contained domain exceptions over HTTPException in services
 
-**Date:** August 2026
+**Date:** Aug 2026
 
 ## Context
 
-With business logic moved into `app/services/` (ADR-007), an error like "group not
+With business logic moved into `app/services/` (ADR-004), an error like "group not
 found" or "email already registered" needs to become an HTTP response with a specific
 status code. The question is which layer decides the status code, and how that
 decision reaches `main.py`.

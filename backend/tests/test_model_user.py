@@ -1,19 +1,15 @@
-import uuid
-
-from app.models.group import Group, GroupMember  # noqa: F401 - needed for mapper config
 from app.models.user import User
 
 
 async def test_user_model_fields(db_session):
     username = "someName"
     email = "test@example.com"
-    hash = "dummy-hash"
+    hashed = "dummy-hash"
 
     user = User(
-        id=uuid.uuid7(),
         username=username,
         email=email,
-        hashed_password=hash,
+        hashed_password=hashed,
     )
     db_session.add(user)
     await db_session.flush()  # Write to DB without committing

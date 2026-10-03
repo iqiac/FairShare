@@ -1,17 +1,17 @@
-# ADR-006: Shareable invite link over email invites
+# ADR-003: Shareable invite link over email invites
 
-**Date:** June 2026
+**Date:** Jun 2026
 
 ## Context
 
 Groups need a way to add members. The two standard approaches are email invites (send a
 one-time link to a specific address) and shareable links (anyone with the URL can join).
- 
+
 ## Decision
 
 Use a shareable UUID invite token stored on the group. Joining is a single authenticated
 `POST /groups/join/{token}` request — no email infrastructure required.
- 
+
 ## Alternatives considered
 
 - **Email invites**: more secure (targeted), but requires email sending infrastructure
