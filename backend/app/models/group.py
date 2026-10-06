@@ -52,6 +52,11 @@ class Group(Base):
         passive_deletes=True,  # Delete members without loading from DB, trust cascade
     )
 
+    @property
+    def active_member_ids(self) -> set[uuid.UUID]:
+        """Requires members and their users loaded, as get_authorized_group does."""
+        return {m.user_id for m in self.members if m.user.is_active}
+
     def __repr__(self) -> str:
         return f"<Group id={self.id} name={self.name!r}>"
 

@@ -13,6 +13,7 @@ from app.models.expense import (  # noqa: F401
     ExpenseShare,
 )
 from app.models.group import Group, GroupMember  # noqa: F401
+from app.models.payment import Payment  # noqa: F401
 from app.models.user import User  # noqa: F401
 
 # this is the Alembic Config object, which provides

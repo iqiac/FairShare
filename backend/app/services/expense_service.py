@@ -138,7 +138,7 @@ def _assert_participants_are_active_members(
     participant_ids: list[uuid.UUID] | None,
     raw_shares: list[ShareInput] | None,
 ) -> None:
-    active_member_ids = {m.user_id for m in group.members if m.user.is_active}
+    active_member_ids = group.active_member_ids
     involved = {p.user_id for p in payers}
     involved |= set(participant_ids or [])
     involved |= {s.user_id for s in (raw_shares or [])}

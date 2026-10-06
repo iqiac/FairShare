@@ -67,6 +67,11 @@ class InvalidExpenseParticipantError(AppError):
     detail = "All payers and shares must be active members of the group"
 
 
+class InvalidPaymentParticipantError(AppError):
+    status_code = 422
+    detail = "Both users must be active members of the group"
+
+
 class GroupHasUnsettledBalancesError(AppError):
     status_code = 409
     detail = "Cannot delete group: balances are not settled. Settle up before deleting."
