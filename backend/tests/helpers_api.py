@@ -151,3 +151,31 @@ async def create_expense(
 
     assert response.status_code == 201, response.json()
     return response.json()
+
+
+# --------------------------------------------------------------------------------------
+# Expenses
+# --------------------------------------------------------------------------------------
+
+
+async def create_payment(
+    client: AsyncClient,
+    token: str,
+    group_id: str,
+    from_user: str,
+    to_user: str,
+    amount: int,
+    currency: str = "CHF",
+) -> dict:
+    response = await client.post(
+        f"/groups/{group_id}/payments",
+        json={
+            "from_user": from_user,
+            "to_user": to_user,
+            "amount": amount,
+            "currency": currency,
+        },
+        headers=auth_header(token),
+    )
+    assert response.status_code == 201, response.json()
+    return response.json()

@@ -22,7 +22,7 @@ class Expense(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid7)
     group_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("groups.id", ondelete="CASCADE"), nullable=False
+        ForeignKey("groups.id", ondelete="CASCADE"), nullable=False, index=True
     )
     description: Mapped[str] = mapped_column(String(255), nullable=False)
     amount: Mapped[int] = mapped_column(nullable=False)  # Store in cents
@@ -55,8 +55,7 @@ class ExpensePayer(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid7)
     expense_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("expenses.id", ondelete="CASCADE"),
-        nullable=False,
+        ForeignKey("expenses.id", ondelete="CASCADE"), nullable=False, index=True
     )
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), nullable=False)
     amount_paid: Mapped[int] = mapped_column(nullable=False)
@@ -69,7 +68,7 @@ class ExpenseShare(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid7)
     expense_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("expenses.id", ondelete="CASCADE"), nullable=False
+        ForeignKey("expenses.id", ondelete="CASCADE"), nullable=False, index=True
     )
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), nullable=False)
     amount_owed: Mapped[int] = mapped_column(nullable=False)

@@ -3,6 +3,8 @@ from dataclasses import dataclass
 
 from app.core.exceptions import InvariantViolationError
 
+type DebtGraph = dict[tuple[uuid.UUID, uuid.UUID], int]  # (from, to) -> cents
+
 
 @dataclass
 class PairwiseDebt:
@@ -67,23 +69,23 @@ def attribute_expense(
     return result
 
 
-def net_pairwise_debts(
-    attributed: dict[tuple[uuid.UUID, uuid.UUID], int],
-) -> list[PairwiseDebt]:
-    """Net opposing debts between each pair into a single direction.
+def net_pairwise_debts(attributed: DebtGraph) -> list[PairwiseDebt]:
+    """Net debts per pair, then cancel debts that form a loop.
 
     If A owes B 20 and B owes A 10, the result is a single debt: A owes B 10.
-    Pairs that cancel exactly are omitted.
+    If A owes B, B owes C and C owes A, the smallest of the three is cancelled
+    around the loop. Every user's net position is unchanged, and when all of
+    them are zero the result is empty.
 
     Args:
-        attributed: Combined (ower, payer) -> cents across all expenses,
-            as returned by attribute_expense and summed per pair.
+        attributed: Combined (ower, payer) -> cents across all expenses and
+            payments, as returned by attribute_expense and summed per pair.
 
     Returns:
-        One entry per pair with a non-zero net, amount always positive.
+        Remaining debts, amount always positive.
     """
+    netted: DebtGraph = {}
     seen: set[frozenset[uuid.UUID]] = set()
-    debts: list[PairwiseDebt] = []
 
     for (ower_id, payer_id), amount in attributed.items():
         pair = frozenset((ower_id, payer_id))
@@ -91,13 +93,65 @@ def net_pairwise_debts(
             continue
         seen.add(pair)
 
-        reverse = attributed.get((payer_id, ower_id), 0)
-        net = amount - reverse
-
+        net = amount - attributed.get((payer_id, ower_id), 0)
         if net > 0:
-            debts.append(PairwiseDebt(from_user=ower_id, to_user=payer_id, amount=net))
+            netted[ower_id, payer_id] = net
         elif net < 0:
-            debts.append(PairwiseDebt(from_user=payer_id, to_user=ower_id, amount=-net))
+            netted[payer_id, ower_id] = -net
         # net == 0: debts cancel exactly, nothing to settle
 
-    return debts
+    _cancel_cycles(netted)
+
+    return [
+        PairwiseDebt(from_user=from_user, to_user=to_user, amount=amount)
+        for (from_user, to_user), amount in netted.items()
+    ]
+
+
+def _cancel_cycles(debts: DebtGraph) -> None:
+    """Remove every cycle from the debt graph, in place.
+
+    Each round subtracts the smallest debt on one cycle from every debt on
+    it, which deletes at least one edge, so this always terminates. Each user
+    pays and receives the same amount less, so net positions are unchanged.
+    """
+    while (cycle := _find_cycle(debts)) is not None:
+        edges = list(zip(cycle, cycle[1:] + cycle[:1], strict=True))
+        smallest = min(debts[edge] for edge in edges)
+        for edge in edges:
+            debts[edge] -= smallest
+            if debts[edge] == 0:
+                del debts[edge]
+
+
+def _find_cycle(debts: DebtGraph) -> list[uuid.UUID] | None:
+    """Return the users along one cycle, in debt order, or None.
+
+    Depth-first search; a neighbour already on the current path closes a
+    cycle. Recursion depth is bounded by the number of group members.
+    """
+    graph: dict[uuid.UUID, list[uuid.UUID]] = {}
+    for from_user, to_user in debts:
+        graph.setdefault(from_user, []).append(to_user)
+
+    path: list[uuid.UUID] = []
+    on_path: set[uuid.UUID] = set()
+    done: set[uuid.UUID] = set()
+
+    def visit(user: uuid.UUID) -> list[uuid.UUID] | None:
+        path.append(user)
+        on_path.add(user)
+        for creditor in graph.get(user, []):
+            if creditor in on_path:
+                return path[path.index(creditor) :]
+            if creditor not in done and (cycle := visit(creditor)) is not None:
+                return cycle
+        path.pop()
+        on_path.remove(user)
+        done.add(user)
+        return None
+
+    for user in list(graph):
+        if user not in done and (cycle := visit(user)) is not None:
+            return cycle
+    return None

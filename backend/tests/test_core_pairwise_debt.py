@@ -1,8 +1,10 @@
+import uuid
+
 import pytest
 from helpers_util import ids
 
 from app.core.exceptions import InvariantViolationError
-from app.core.pairwise_debt import attribute_expense, net_pairwise_debts
+from app.core.pairwise_debt import PairwiseDebt, attribute_expense, net_pairwise_debts
 
 # --------------------------------------------------------------------------------------
 # attribute_expense
@@ -232,3 +234,63 @@ def test_no_self_debts_in_output():
     result = net_pairwise_debts({(a, b): 20, (b, c): 15, (c, a): 5})
 
     assert all(d.from_user != d.to_user for d in result)
+
+
+def net_positions(debts) -> dict[uuid.UUID, int]:
+    """Net cents per user: positive means owed money. Zero entries dropped."""
+    positions: dict[uuid.UUID, int] = {}
+    for d in debts:
+        positions[d.from_user] = positions.get(d.from_user, 0) - d.amount
+        positions[d.to_user] = positions.get(d.to_user, 0) + d.amount
+    return {user: v for user, v in positions.items() if v}
+
+
+def test_equal_cycle_cancels_completely():
+    a, b, c = ids(3)
+
+    assert net_pairwise_debts({(a, b): 30, (b, c): 30, (c, a): 30}) == []
+
+
+def test_unequal_cycle_cancels_its_smallest_debt():
+    """The smallest debt on the loop (5) is subtracted from all three."""
+    a, b, c = ids(3)
+
+    result = net_pairwise_debts({(a, b): 20, (b, c): 15, (c, a): 5})
+
+    assert {(d.from_user, d.to_user, d.amount) for d in result} == {
+        (a, b, 15),
+        (b, c, 10),
+    }
+
+
+def test_settling_via_the_settlement_plan_leaves_no_debts():
+    """Regression: paying exactly what /settlement proposed used to leave
+    B -> A -> C -> B at 334 each, although every balance was zero."""
+    a, b, c = ids(3)
+    attributed = {(b, a): 334, (a, c): 334, (c, b): 334}
+
+    assert net_pairwise_debts(attributed) == []
+
+
+@pytest.mark.parametrize(
+    "edges",
+    [
+        [("a", "b", 20), ("b", "c", 15), ("c", "a", 5)],
+        [("a", "b", 10), ("b", "a", 4), ("b", "c", 7), ("c", "d", 3), ("d", "b", 9)],
+        [("a", "b", 5), ("b", "c", 5), ("c", "d", 5), ("d", "a", 5), ("a", "c", 2)],
+    ],
+    ids=["triangle", "two_loops", "square_with_chord"],
+)
+def test_cycle_cancellation_preserves_net_positions(edges):
+    users = dict(zip("abcd", ids(4), strict=True))
+    attributed: dict[tuple[uuid.UUID, uuid.UUID], int] = {}
+    for ower, payer, amount in edges:
+        key = (users[ower], users[payer])
+        attributed[key] = attributed.get(key, 0) + amount
+
+    expected = net_positions(
+        PairwiseDebt(from_user=o, to_user=p, amount=v)
+        for (o, p), v in attributed.items()
+    )
+
+    assert net_positions(net_pairwise_debts(attributed)) == expected
