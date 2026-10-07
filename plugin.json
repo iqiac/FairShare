@@ -1,17 +1,15 @@
 {
-  "$schema": "https://raw.githubusercontent.com/jetify-com/devbox/0.16.0/.schema/devbox.schema.json",
+  "$schema": "https://raw.githubusercontent.com/jetify-com/devbox/0.17.2/.schema/devbox.schema.json",
   "name": "fairshare-base",
   "packages": [
     "prettier@latest",
     "taplo@latest",
     "podman-compose@latest",
-    "lefthook@latest"
+    "lefthook@latest",
+    "gitleaks@latest"
   ],
   "env_from": ".env",
   "shell": {
-    "init_hook": [
-      "lefthook install",
-      "echo 'Welcome to devbox!' > /dev/null"
-    ]
+    "init_hook": ["[ -n \"$CI\" ] || lefthook install"]
   }
 }
