@@ -9,9 +9,6 @@
   ],
   "env_from": ".env",
   "shell": {
-    "init_hook": [
-      "lefthook install",
-      "echo 'Welcome to devbox!' > /dev/null"
-    ]
+    "init_hook": ["[ -n \"$CI\" ] || lefthook install"]
   }
 }

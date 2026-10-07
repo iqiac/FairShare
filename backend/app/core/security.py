@@ -1,7 +1,8 @@
 import uuid
 from datetime import UTC, datetime, timedelta
 
-from jose import JWTError, jwt
+import jwt
+from jwt.exceptions import InvalidTokenError
 from pwdlib import PasswordHash
 
 from app.core.config import settings
@@ -35,5 +36,5 @@ def decode_access_token(token: str) -> uuid.UUID | None:
         payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[ALGORITHM])
         sub = payload.get("sub")
         return uuid.UUID(sub) if sub else None
-    except JWTError, ValueError:
+    except InvalidTokenError, ValueError:
         return None  # Could log later
