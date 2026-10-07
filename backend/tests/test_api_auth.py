@@ -1,10 +1,10 @@
 import uuid
 from datetime import UTC, datetime, timedelta
 
+import jwt
 import pytest
 from helpers_api import PASSWORD, auth_header, login, register
 from httpx import AsyncClient
-from jose import jwt
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
