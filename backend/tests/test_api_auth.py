@@ -210,3 +210,97 @@ async def test_inactive_user_loses_access(
 
     assert me.status_code == 401
     assert relogin.status_code == 401
+
+
+# --------------------------------------------------------------------------------------
+# Cookie sessions (browser / PWA)
+# --------------------------------------------------------------------------------------
+
+
+async def start_session(client: AsyncClient, identifier: str = USERNAME):
+    return await client.post(
+        "/auth/session", json={"identifier": identifier, "password": PASSWORD}
+    )
+
+
+async def test_session_sets_hardened_cookie(client: AsyncClient):
+    await register(client, USERNAME, EMAIL)
+
+    response = await start_session(client)
+
+    assert response.status_code == 200
+    cookie = response.headers["set-cookie"].lower()
+    assert cookie.startswith("fairshare_session=")
+    assert "httponly" in cookie
+    assert "secure" in cookie
+    assert "samesite=strict" in cookie
+    assert "max-age=" in cookie
+
+
+async def test_session_body_has_user_but_no_token(client: AsyncClient):
+    """Page scripts must never see the token."""
+    await register(client, USERNAME, EMAIL)
+
+    data = (await start_session(client)).json()
+
+    assert data["username"] == USERNAME
+    assert "access_token" not in data
+
+
+async def test_cookie_authenticates_requests(client: AsyncClient):
+    await register(client, USERNAME, EMAIL)
+    await start_session(client)  # httpx keeps the cookie, like a browser
+
+    response = await client.get("/users/me")
+
+    assert response.status_code == 200
+    assert response.json()["username"] == USERNAME
+
+
+async def test_session_wrong_password_sets_no_cookie(client: AsyncClient):
+    await register(client, USERNAME, EMAIL)
+
+    response = await client.post(
+        "/auth/session", json={"identifier": USERNAME, "password": "wrong"}
+    )
+
+    assert response.status_code == 401
+    assert "set-cookie" not in response.headers
+
+
+async def test_logout_clears_the_cookie(client: AsyncClient):
+    await register(client, USERNAME, EMAIL)
+    await start_session(client)
+
+    logout = await client.post("/auth/logout")
+    me = await client.get("/users/me")
+
+    assert logout.status_code == 204
+    assert me.status_code == 401
+
+
+async def test_bearer_header_takes_precedence_over_cookie(client: AsyncClient):
+    """An invalid bearer token is rejected even when a valid cookie is present:
+    the precedence is deterministic, not a fallback."""
+    await register(client, USERNAME, EMAIL)
+    await start_session(client)
+
+    response = await client.get("/users/me", headers=auth_header("invalidToken"))
+
+    assert response.status_code == 401
+
+
+async def test_inactive_user_loses_cookie_session(
+    client: AsyncClient, db_session: AsyncSession
+):
+    user = await register(client, USERNAME, EMAIL)
+    await start_session(client)
+
+    db_user = await db_session.get(User, uuid.UUID(user["id"]))
+    assert db_user is not None
+    db_user.is_active = False
+    await db_session.flush()
+
+    response = await client.get("/users/me")
+
+    assert response.status_code == 401

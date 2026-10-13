@@ -423,3 +423,106 @@ async def test_list_loads_payers_and_shares_in_fresh_session(
     expense = response.json()[0]
     assert len(expense["payers"]) == 1
     assert shares_by_user(expense) == {a["id"]: 500, b["id"]: 500}
+
+
+# --------------------------------------------------------------------------------------
+# Delete
+# --------------------------------------------------------------------------------------
+
+
+async def delete_expense(client: AsyncClient, token: str, group_id: str, expense_id):
+    return await client.delete(
+        f"/groups/{group_id}/expenses/{expense_id}", headers=auth_header(token)
+    )
+
+
+async def test_creator_can_delete_expense(client: AsyncClient):
+    (a, b), group_id = await setup_group_with_members(client)
+    expense = await create_expense(
+        client, b["token"], group_id, 1000, [(b["id"], 1000)], [a["id"], b["id"]]
+    )
+
+    response = await delete_expense(client, b["token"], group_id, expense["id"])
+    listing = await client.get(
+        f"/groups/{group_id}/expenses", headers=auth_header(b["token"])
+    )
+
+    assert response.status_code == 204
+    assert listing.json() == []
+
+
+async def test_admin_can_delete_someone_elses_expense(client: AsyncClient):
+    (admin, b), group_id = await setup_group_with_members(client)
+    expense = await create_expense(
+        client, b["token"], group_id, 1000, [(b["id"], 1000)], [admin["id"], b["id"]]
+    )
+
+    response = await delete_expense(client, admin["token"], group_id, expense["id"])
+
+    assert response.status_code == 204
+
+
+async def test_other_member_cannot_delete_expense(client: AsyncClient):
+    (a, b, c), group_id = await setup_group_with_members(client, size=3)
+    expense = await create_expense(
+        client, b["token"], group_id, 1000, [(b["id"], 1000)], [a["id"], b["id"]]
+    )
+
+    response = await delete_expense(client, c["token"], group_id, expense["id"])
+
+    assert response.status_code == 403
+
+
+async def test_deleting_expense_removes_it_from_balances(client: AsyncClient):
+    """Payers and shares go with the expense, so a group with no other
+    activity has no balances left at all."""
+    (a, b), group_id = await setup_group_with_members(client)
+    expense = await create_expense(
+        client, a["token"], group_id, 1000, [(a["id"], 1000)], [a["id"], b["id"]]
+    )
+
+    await delete_expense(client, a["token"], group_id, expense["id"])
+    balances = await client.get(
+        f"/groups/{group_id}/balances", headers=auth_header(a["token"])
+    )
+
+    assert balances.json() == []
+
+
+async def test_delete_expense_from_another_group_gets_404(client: AsyncClient):
+    """IDs are scoped to the group in the URL, even for a member of both."""
+    (a, _), group_id = await setup_group_with_members(client)
+    other = await create_group(client, a["token"], "Other")
+    foreign = await create_expense(
+        client, a["token"], other["id"], 1000, [(a["id"], 1000)], [a["id"]]
+    )
+
+    response = await delete_expense(client, a["token"], group_id, foreign["id"])
+
+    assert response.status_code == 404
+
+
+async def test_delete_nonexistent_expense_gets_404(client: AsyncClient):
+    (a, _), group_id = await setup_group_with_members(client)
+
+    response = await delete_expense(client, a["token"], group_id, uuid.uuid7())
+
+    assert response.status_code == 404
+
+
+async def test_delete_expense_as_non_member_gets_404(client: AsyncClient):
+    (a, b), group_id = await setup_group_with_members(client)
+    expense = await create_expense(
+        client, a["token"], group_id, 1000, [(a["id"], 1000)], [a["id"], b["id"]]
+    )
+    outsider = await make_authed_user(client, "z")
+
+    response = await delete_expense(client, outsider["token"], group_id, expense["id"])
+
+    assert response.status_code == 404
+
+
+async def test_delete_expense_unauthenticated(client: AsyncClient):
+    response = await client.delete(f"/groups/{uuid.uuid7()}/expenses/{uuid.uuid7()}")
+
+    assert response.status_code == 401

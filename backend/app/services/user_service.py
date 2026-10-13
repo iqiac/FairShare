@@ -8,7 +8,7 @@ from app.core.exceptions import (
     InvalidCredentialsError,
     UsernameTakenError,
 )
-from app.core.security import create_access_token, hash_password, verify_password
+from app.core.security import hash_password, verify_password
 from app.models.user import User
 
 
@@ -32,8 +32,8 @@ async def create(db: AsyncSession, *, username: str, email: str, password: str) 
     # Commit done in get_db afterwards
 
 
-async def authenticate(db: AsyncSession, *, identifier: str, password: str) -> str:
-    """Verify credentials and return a signed access token."""
+async def authenticate(db: AsyncSession, *, identifier: str, password: str) -> User:
+    """Verify credentials and return the user."""
     user: User | None = await db.scalar(
         select(User).where((User.email == identifier) | (User.username == identifier))
     )
@@ -44,7 +44,7 @@ async def authenticate(db: AsyncSession, *, identifier: str, password: str) -> s
     ):
         raise InvalidCredentialsError()
 
-    return create_access_token(subject=user.id)
+    return user
 
 
 async def get_by_id(db: AsyncSession, user_id: uuid.UUID) -> User | None:

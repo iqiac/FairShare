@@ -72,6 +72,16 @@ class InvalidPaymentParticipantError(AppError):
     detail = "Both users must be active members of the group"
 
 
+class PaymentNotFoundError(AppError):
+    status_code = 404
+    detail = "Payment not found"
+
+
+class NotCreatorOrAdminError(AppError):
+    status_code = 403
+    detail = "Only the creator or group admin can do this"
+
+
 class GroupHasUnsettledBalancesError(AppError):
     status_code = 409
     detail = "Cannot delete group: balances are not settled. Settle up before deleting."

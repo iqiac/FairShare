@@ -1,3 +1,5 @@
+import uuid
+
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -36,3 +38,13 @@ async def list_payments(
     group: Group = Depends(get_authorized_group),
 ) -> list[Payment]:
     return await payment_service.list_by_group(db, group)
+
+
+@router.delete("/{payment_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_payment(
+    payment_id: uuid.UUID,
+    db: AsyncSession = Depends(get_db),
+    group: Group = Depends(get_authorized_group),
+    current_user: User = Depends(get_current_user),
+) -> None:
+    await payment_service.delete(db, group, current_user, payment_id)

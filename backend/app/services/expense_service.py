@@ -8,6 +8,7 @@ from sqlalchemy.orm import selectinload
 from app.core.exceptions import (
     ExpenseNotFoundError,
     InvalidExpenseParticipantError,
+    NotCreatorOrAdminError,
     ValidationError,
 )
 from app.models.expense import Expense, ExpensePayer, ExpenseShare, SplitType
@@ -195,11 +196,21 @@ async def create(
     return expense
 
 
-async def get_by_id(db: AsyncSession, expense_id: uuid.UUID) -> Expense:
-    expense = await db.scalar(select(Expense).where(Expense.id == expense_id))
+async def delete(
+    db: AsyncSession, group: Group, current_user: User, expense_id: uuid.UUID
+) -> None:
+    """Delete an expense from an already authorized group. Only its creator
+    or the group admin may; payers and shares cascade with it."""
+    expense = await db.scalar(
+        select(Expense).where(Expense.id == expense_id, Expense.group_id == group.id)
+    )
     if not expense:
         raise ExpenseNotFoundError()
-    return expense
+    if current_user.id not in (expense.created_by, group.admin_id):
+        raise NotCreatorOrAdminError
+
+    await db.delete(expense)
+    await db.flush()
 
 
 async def list_by_group(db: AsyncSession, group: Group) -> list[Expense]:
