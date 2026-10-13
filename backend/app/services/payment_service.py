@@ -3,7 +3,12 @@ import uuid
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import InvalidPaymentParticipantError, ValidationError
+from app.core.exceptions import (
+    InvalidPaymentParticipantError,
+    NotCreatorOrAdminError,
+    PaymentNotFoundError,
+    ValidationError,
+)
 from app.models.group import Group
 from app.models.payment import Payment
 from app.models.user import User
@@ -43,6 +48,23 @@ async def create(
     db.add(payment)
     await db.flush()
     return payment
+
+
+async def delete(
+    db: AsyncSession, group: Group, current_user: User, payment_id: uuid.UUID
+) -> None:
+    """Delete a payment from an already authorized group.
+    Only its creator or the group admin may."""
+    payment = await db.scalar(
+        select(Payment).where(Payment.id == payment_id, Payment.group_id == group.id)
+    )
+    if not payment:
+        raise PaymentNotFoundError()
+    if current_user.id not in (payment.created_by, group.admin_id):
+        raise NotCreatorOrAdminError()
+
+    await db.delete(payment)
+    await db.flush()
 
 
 async def list_by_group(db: AsyncSession, group: Group) -> list[Payment]:

@@ -24,7 +24,9 @@ class Settings(BaseSettings):
     APP_ENV: str = "development"
     SECRET_KEY: str = Field(..., description="Required, set in .env")
     DEBUG: bool = True
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24
+    # 30 days: stay logged in on a phone
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 30
+    COOKIE_SECURE: bool = True
 
     @property
     def database_url(self) -> URL:

@@ -14,3 +14,4 @@ the decision, the alternatives that were rejected, and the consequences.
 | [007](007_per-currency-balances.md) | Balances per currency, never converted | No exchange rates; each currency settles independently |
 | [008](008_two-balance-views.md) | Both a settlement plan and pairwise debts | Fewest transfers vs. traceable debts; the client picks |
 | [009](009_cascade-expenses-on-group-delete.md) | Group deletion gated on settled balances | Settled groups delete and cascade their expense history |
+| [010](010_session-cookie-auth.md) | HttpOnly cookie for browsers, Authorization header for other clients | `HttpOnly` session cookie; the frontend never sees the token |

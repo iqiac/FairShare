@@ -13,6 +13,8 @@ pwd_context = PasswordHash.recommended()
 # HMAC-SHA256 cf. https://en.wikipedia.org/wiki/HMAC
 ALGORITHM: str = "HS256"
 
+AUTH_COOKIE = "fairshare_session"
+
 
 def hash_password(password: str) -> str:
     return pwd_context.hash(password)

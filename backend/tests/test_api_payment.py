@@ -352,3 +352,98 @@ async def test_following_the_settlement_plan_settles_the_group(client: AsyncClie
         f"/groups/{group_id}", headers=auth_header(a["token"])
     )
     assert response.status_code == 204
+
+
+# --------------------------------------------------------------------------------------
+# Delete
+# --------------------------------------------------------------------------------------
+
+
+async def delete_payment(client: AsyncClient, token: str, group_id: str, payment_id):
+    return await client.delete(
+        f"/groups/{group_id}/payments/{payment_id}", headers=auth_header(token)
+    )
+
+
+async def test_creator_can_delete_payment(client: AsyncClient):
+    (a, b), group_id = await setup_group_with_members(client)
+    payment = await create_payment(client, b["token"], group_id, b["id"], a["id"], 500)
+
+    response = await delete_payment(client, b["token"], group_id, payment["id"])
+    listing = await client.get(
+        f"/groups/{group_id}/payments", headers=auth_header(b["token"])
+    )
+
+    assert response.status_code == 204
+    assert listing.json() == []
+
+
+async def test_admin_can_delete_someone_elses_payment(client: AsyncClient):
+    (admin, b), group_id = await setup_group_with_members(client)
+    payment = await create_payment(
+        client, b["token"], group_id, b["id"], admin["id"], 500
+    )
+
+    response = await delete_payment(client, admin["token"], group_id, payment["id"])
+
+    assert response.status_code == 204
+
+
+async def test_other_member_cannot_delete_payment(client: AsyncClient):
+    (a, b, c), group_id = await setup_group_with_members(client, size=3)
+    payment = await create_payment(client, b["token"], group_id, b["id"], a["id"], 500)
+
+    response = await delete_payment(client, c["token"], group_id, payment["id"])
+
+    assert response.status_code == 403
+
+
+async def test_deleting_payment_restores_the_debt(client: AsyncClient):
+    """B owes A 500, pays 300, then the payment is deleted: B owes 500 again."""
+    (a, b), group_id = await setup_group_with_members(client)
+    await create_expense(
+        client, a["token"], group_id, 1000, [(a["id"], 1000)], [a["id"], b["id"]]
+    )
+    payment = await create_payment(client, b["token"], group_id, b["id"], a["id"], 300)
+
+    await delete_payment(client, b["token"], group_id, payment["id"])
+
+    entry = await get_entry(client, a["token"], group_id, "balances")
+    assert balances_by_user(entry) == {a["id"]: 500, b["id"]: -500}
+
+
+async def test_delete_payment_from_another_group_gets_404(client: AsyncClient):
+    (a, b), group_id = await setup_group_with_members(client)
+    other = await create_group(client, a["token"], "Other")
+    await join_group(client, b["token"], other["invite_token"])
+    foreign = await create_payment(
+        client, a["token"], other["id"], b["id"], a["id"], 500
+    )
+
+    response = await delete_payment(client, a["token"], group_id, foreign["id"])
+
+    assert response.status_code == 404
+
+
+async def test_delete_nonexistent_payment_gets_404(client: AsyncClient):
+    (a, _), group_id = await setup_group_with_members(client)
+
+    response = await delete_payment(client, a["token"], group_id, uuid.uuid7())
+
+    assert response.status_code == 404
+
+
+async def test_delete_payment_as_non_member_gets_404(client: AsyncClient):
+    (a, b), group_id = await setup_group_with_members(client)
+    payment = await create_payment(client, a["token"], group_id, b["id"], a["id"], 500)
+    outsider = await make_authed_user(client, "z")
+
+    response = await delete_payment(client, outsider["token"], group_id, payment["id"])
+
+    assert response.status_code == 404
+
+
+async def test_delete_payment_unauthenticated(client: AsyncClient):
+    response = await client.delete(f"/groups/{uuid.uuid7()}/payments/{uuid.uuid7()}")
+
+    assert response.status_code == 401

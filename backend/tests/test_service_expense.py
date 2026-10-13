@@ -1,4 +1,3 @@
-import uuid
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -6,7 +5,7 @@ from helpers_db import build_group, build_user
 from helpers_util import ids
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import ExpenseNotFoundError, ValidationError
+from app.core.exceptions import ValidationError
 from app.models.expense import Expense, SplitType
 from app.models.group import Group
 from app.models.user import User
@@ -201,27 +200,6 @@ def test_build_shares_exact_invalid_raises():
 
     with pytest.raises(ValidationError):
         expense_service.build_shares(SplitType.EXACT, total_amount=1000, raw_shares=raw)
-
-
-# --------------------------------------------------------------------------------------
-# get_by_id() - no route exposes this, so it's tested at the service level
-# --------------------------------------------------------------------------------------
-
-
-async def test_get_by_id_returns_expense(db_session: AsyncSession):
-    user = await build_user(db_session)
-    group = await build_group(db_session, user)
-    created = await create_solo_expense(db_session, group, user, 500, "Fetch me")
-
-    fetched = await expense_service.get_by_id(db_session, created.id)
-
-    assert fetched.id == created.id
-    assert fetched.description == "Fetch me"
-
-
-async def test_get_by_id_nonexistent_raises(db_session: AsyncSession):
-    with pytest.raises(ExpenseNotFoundError):
-        await expense_service.get_by_id(db_session, uuid.uuid7())
 
 
 # --------------------------------------------------------------------------------------

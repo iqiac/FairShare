@@ -43,10 +43,10 @@ class Expense(Base):
     )
 
     payers: Mapped[list[ExpensePayer]] = relationship(
-        back_populates="expense", cascade="all, delete-orphan"
+        back_populates="expense", cascade="all, delete-orphan", passive_deletes=True
     )
     shares: Mapped[list[ExpenseShare]] = relationship(
-        back_populates="expense", cascade="all, delete-orphan"
+        back_populates="expense", cascade="all, delete-orphan", passive_deletes=True
     )
 
 
