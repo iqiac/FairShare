@@ -17,7 +17,8 @@
       ],
       "migrate-down": ["uv run alembic downgrade -1"],
       "migration-gen": ["uv run alembic revision --autogenerate -m \"$1\""],
-      "migration-check": ["uv run alembic check"]
+      "migration-check": ["uv run alembic check"],
+      "openapi": ["uv run python -c 'import json; from app.main import app; print(json.dumps(app.openapi(), indent=2))' > openapi.json"]
     }
   },
   "include": ["path:../plugin.json"]
