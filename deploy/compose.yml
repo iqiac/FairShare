@@ -1,0 +1,82 @@
+# Production stack (rootless podman + podman-compose)
+#   `nix run .#backend-image.copyToPodman`
+#   `nix run .#frontend-image.copyToPodman`
+#   `podman-compose -f deploy/compose.yml up -d`
+#
+# Secrets come from deploy .env (chmod 600, gitignored):
+#   DB_USER=… DB_PASSWORD=… DB_NAME=… SECRET_KEY=…
+#
+# Network segmentation:
+#   edge(published) - frontend - app(internal) - backend - data(internal) - db
+# DB is unreachable from frontend and nothing but frontend is reachable from outside
+# Internal networks also have no outbound internet
+
+name: fairshare
+
+x-hardening: &hardening
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,size=64m
+
+services:
+  db:
+    <<: *hardening
+    image: docker.io/library/postgres:19
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    networks: [data]
+    # the official image starts as root, fixes ownership, then drops to postgres
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+      - /var/run/postgresql:rw,noexec,nosuid,size=1m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    <<: *hardening
+    image: localhost/fairshare-backend:latest
+    restart: unless-stopped
+    environment:
+      APP_ENV: production
+      DEBUG: "false"
+      SECRET_KEY: ${SECRET_KEY}
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      RUN_MIGRATIONS: "1" # run `alembic upgrade head` before start
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [app, data]
+
+  frontend:
+    <<: *hardening
+    image: localhost/fairshare-frontend:latest
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    depends_on: [backend]
+    networks: [edge, app]
+
+networks:
+  edge: {}
+  app:
+    internal: true
+  data:
+    internal: true
+
+volumes:
+  postgres_data:

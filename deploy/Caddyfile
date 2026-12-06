@@ -1,0 +1,33 @@
+{
+	admin off
+	auto_https off
+	persist_config off
+
+	# Trust X-Forwarded-* headers from a proxy on a private address (the Pi's edge Caddy).
+	# Without this, the real client IP and "https" get lost on the way to the backend.
+	servers {
+		trusted_proxies static private_ranges
+	}
+}
+
+:8080 {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	# Use handle_path instead if backend routes are NOT prefixed with /api
+	handle /api/* {
+		reverse_proxy backend:8000
+	}
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}
