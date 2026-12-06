@@ -5,11 +5,21 @@ on:
     branches: [main]
     paths:
       - "backend/**"
+      - "nix/**"
+      - "devenv.nix"
+      - "devenv.yaml"
+      - "devenv.lock"
       - ".github/workflows/backend-ci.yml"
+      - ".github/actions/setup-devenv/**"
   pull_request:
     paths:
       - "backend/**"
+      - "nix/**"
+      - "devenv.nix"
+      - "devenv.yaml"
+      - "devenv.lock"
       - ".github/workflows/backend-ci.yml"
+      - ".github/actions/setup-devenv/**"
 
 # A new push to the same branch or PR cancels the run it replaces
 concurrency:
@@ -19,101 +29,45 @@ concurrency:
 permissions:
   contents: read
 
-env:
-  SECRET_KEY: ci-secret-change-it-in-production
-  DB_HOST: localhost
-  DB_PORT: "5432"
-  DB_NAME: test_db
-  DB_USER: user
-  DB_PASSWORD: password
+# DB_* and the dev SECRET_KEY come from backend/dev.nix
 
-defaults:
-  run:
-    working-directory: backend
-
+# Commands run from repo/devenv root; be-* scripts cd into backend/
 jobs:
   lint:
     name: Lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-
-      - uses: jetify-com/devbox-install-action@v0.15.0
-        with:
-          project-path: backend
-          enable-cache: "true"
-
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-devenv
       - name: Lint, format check and type check
-        run: devbox run lint
+        run: devenv --profile backend shell -- be-lint
 
   audit:
     name: Dependency audit
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-
-      - uses: jetify-com/devbox-install-action@v0.15.0
-        with:
-          project-path: backend
-          enable-cache: "true"
-
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-devenv
       - name: Audit dependencies
-        run: devbox run audit
+        run: devenv --profile backend shell -- be-audit
 
   test-local-db:
     name: Test with in-memory DB
     runs-on: ubuntu-latest
     needs: lint
-
     steps:
-      - uses: actions/checkout@v6
-
-      - uses: jetify-com/devbox-install-action@v0.15.0
-        with:
-          project-path: backend
-          enable-cache: "true"
-
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-devenv
       - name: Test
-        run: devbox run test
+        run: devenv --profile backend shell -- be-tests
 
   test-real-db:
     name: Test with real DB
     runs-on: ubuntu-latest
     needs: lint
-
-    services:
-      postgres:
-        image: postgres:18
-        env:
-          POSTGRES_USER: user
-          POSTGRES_PASSWORD: password
-          POSTGRES_DB: test_db
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-        ports:
-          - 5432:5432
-
-    env:
-      APP_ENV: test
-      DEBUG: "false"
-      TEST_DATABASE_URL: "postgresql+asyncpg://user:password@localhost:5432/test_db"
-
     steps:
-      - uses: actions/checkout@v6
-
-      - uses: jetify-com/devbox-install-action@v0.15.0
-        with:
-          project-path: backend
-          enable-cache: "true"
-
-      - name: Migrate
-        run: devbox run migrate
-
-      - name: Check models match migrations
-        run: devbox run migration-check
-
-      - name: Test
-        run: devbox run test
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-devenv
+      # Starts postgres, then enterTest: migrate -> migration-check -> tests
+      - name: Migrate, check migrations, test
+        run: devenv --profile backend test

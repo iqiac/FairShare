@@ -22,7 +22,7 @@ class Settings(BaseSettings):
 
     # App
     APP_ENV: str = "development"
-    SECRET_KEY: str = Field(..., description="Required, set in .env")
+    SECRET_KEY: str = Field(..., min_length=32, description="Required, set in .env")
     DEBUG: bool = True
     # 30 days: stay logged in on a phone
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 30
