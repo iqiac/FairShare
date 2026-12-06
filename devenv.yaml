@@ -1,0 +1,17 @@
+inputs:
+  nixpkgs:
+    url: github:NixOS/nixpkgs/nixos-26.11
+  # Required for `git-hooks.hooks` in devenv.nix (not bundled by default).
+  git-hooks:
+    url: github:cachix/git-hooks.nix
+    inputs:
+      nixpkgs:
+        follows: nixpkgs # reuse our nixpkgs instead of pulling a second one
+
+# Without this, devenv silently moves a process to the next free port if
+# 5432 is taken (e.g. by a leftover podman postgres), while DB_PORT in
+# backend/dev.nix still says 5432. Fail loudly instead.
+strict_ports: true
+
+# No default profile: plain `devenv shell` = base tools only.
+# For a personal default, put `profile: backend` in devenv.local.yaml (gitignored).

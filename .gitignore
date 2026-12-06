@@ -1,3 +1,16 @@
 .env
 .helix
-.devbox
+
+# devenv / direnv
+.devenv*
+devenv.local.nix
+devenv.local.yaml
+.direnv
+.pre-commit-config.yaml
+
+# nix build outputs
+result
+result-*
+
+# deployment secrets
+deploy/.env
