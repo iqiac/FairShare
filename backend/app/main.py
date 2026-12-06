@@ -1,4 +1,4 @@
-from fastapi import Depends, FastAPI, Request
+from fastapi import APIRouter, Depends, FastAPI, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy import text  # SQL string wrapper
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -13,7 +13,12 @@ app = FastAPI(
     title="FairShare API",
     version="0.1.0",
     debug=settings.DEBUG,
+    docs_url="/api/docs",
+    redoc_url="/api/redoc",
+    openapi_url="/api/openapi.json",
 )
+
+api = APIRouter(prefix="/api")
 
 
 @app.exception_handler(AppError)
@@ -24,7 +29,7 @@ def handle_app_error(request: Request, err: AppError):
     )
 
 
-@app.get("/health")
+@api.get("/health")
 async def health(db: AsyncSession = Depends(get_db)) -> dict:
     """
     Health check endpoint
@@ -34,9 +39,13 @@ async def health(db: AsyncSession = Depends(get_db)) -> dict:
     return {"status": "ok", "db": "connected", "env": settings.APP_ENV}
 
 
-app.include_router(auth.router)
-app.include_router(groups.router)
-app.include_router(users.router)
-app.include_router(expenses.router)
-app.include_router(balances.router)
-app.include_router(payments.router)
+api.include_router(auth.router)
+api.include_router(groups.router)
+api.include_router(users.router)
+api.include_router(expenses.router)
+api.include_router(balances.router)
+api.include_router(payments.router)
+
+# Must come last: include router copies the routes that exist at this moment,
+# so anything added to `api` after this line would be missing from the app.
+app.include_router(api)
