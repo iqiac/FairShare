@@ -34,6 +34,10 @@ in {
       npm run typecheck
     '';
     fe-tests.exec = fe ''npx vitest run "$@"'';
+    fe-audit.exec = fe ''
+      npm audit --omit-dev --audit-level=high
+      npm audit signatures
+    '';
     fe-api-gen.exec = fe "npx openapi-typescript ../backend/openapi.json -o src/api/schema.ts";
   };
 

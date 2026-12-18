@@ -1,37 +1,24 @@
-import { useQueryClient, useMutation } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
-import { Navigate, useNavigate } from "react-router";
-import { api } from "../api/client";
-import { currentUserKey, useCurrentUser } from "../auth/useCurrentUser";
+import { Link } from "react-router";
+import { startSession, useEnterApp } from "../auth/session";
+import { AuthPage } from "../components/AuthPage";
+import { ErrorText } from "../components/ErrorText";
+import { SubmitButton } from "../components/SubmitButton";
+import { TextField } from "../components/TextField";
 
 export function LoginPage() {
-  const { data: user } = useCurrentUser();
-  const queryClient = useQueryClient();
-  const navigate = useNavigate();
+  const enterApp = useEnterApp();
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
 
   const login = useMutation({
-    mutationFn: async () => {
-      const { data, error } = await api.POST("/auth/session", {
-        body: { identifier, password },
-      });
-      if (error) throw new Error("Wrong username, email or password");
-      return data;
-    },
-    onSuccess: (loggedInUser) => {
-      // The response already is the user, so no need to ask /users/me again
-      queryClient.setQueryData(currentUserKey, loggedInUser);
-      navigate("/", { replace: true });
-    },
+    mutationFn: () => startSession(identifier, password),
+    onSuccess: enterApp,
   });
 
-  if (user) return <Navigate to="/" replace />; // Already logged in
-
   return (
-    <main className="mx-auto mt-24 max-w-sm p-4">
-      <h1 className="mb-6 text-2xl font-bold">FairShare</h1>
-
+    <AuthPage title="FairShare">
       <form
         onSubmit={(event) => {
           event.preventDefault(); // Stop the browser's own form submission
@@ -39,36 +26,33 @@ export function LoginPage() {
         }}
         className="flex flex-col gap-3"
       >
-        <input
+        <TextField
           value={identifier}
           onChange={(event) => setIdentifier(event.target.value)}
           placeholder="Username or email"
           autoComplete="username"
           required
-          className="rounded border px-3 py-2"
         />
-        <input
+        <TextField
           type="password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
           placeholder="Password"
           autoComplete="current-password"
           required
-          className="rounded border px-3 py-2"
         />
-
-        {login.isError && (
-          <p className="text-sm text-red-600">{login.error.message}</p>
-        )}
-
-        <button
-          type="submit"
-          disabled={login.isPending}
-          className="rounded bg-black px-3 py-2 text-white disabled:opacity-50"
-        >
-          {login.isPending ? "Logging in..." : "Log in"}
-        </button>
+        <ErrorText error={login.error} />
+        <SubmitButton pending={login.isPending} pendingText="Logging in...">
+          Log in
+        </SubmitButton>
       </form>
-    </main>
+
+      <p className="mt-4 text-sm text-gray-600">
+        No account yet?{" "}
+        <Link to="/register" className="underline">
+          Create one
+        </Link>
+      </p>
+    </AuthPage>
   );
 }

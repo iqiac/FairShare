@@ -1,0 +1,52 @@
+name: API types
+
+# Fails when the committed OpenAPI schema or the generated frontend types
+# are out of date, i.e. someone changed a backend route or a schema and
+# forgot to run `api-sync`. Without this, the frontend type check would pass
+# against the stale types and the mismatch would only show up at runtime
+
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - "backend/app/**" # routes and schemas define the OpenAPI document
+      - "backend/openapi.json"
+      - "backend/pyproject.toml" # a FastAPI or Pydantic update can change it
+      - "backend/uv.lock"
+      - "frontend/src/api/schema.ts"
+      - "frontend/package.json" # an openapi-typescript update can change it
+      - "frontend/package-lock.json"
+      - "nix/**"
+      - "devenv.nix"
+      - "devenv.yaml"
+      - "devenv.lock"
+      - ".github/workflows/api-types.yml"
+      - ".github/actions/setup-devenv/**"
+  pull_request:
+    paths: *paths
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Generated API types are up to date
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-devenv
+
+      - name: Regenerate openapi.json and schema.ts
+        run: devenv --profile fullstack shell -- api-sync
+
+      # Prints the difference, so the log shows exactly what's stale
+      - name: Compare with the committed versions
+        run: |
+          git diff --exit-code backend/openapi.json frontend/src/api/schema.ts || {
+            echo "::error::Generated API types are out of date."
+            exit 1
+          }

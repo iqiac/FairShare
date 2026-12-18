@@ -1,17 +1,23 @@
 import { BrowserRouter, Route, Routes } from "react-router";
+import { AppLayout } from "./AppLayout";
+import { GuestOnly } from "./auth/GuestOnly";
 import { RequireAuth } from "./auth/RequireAuth";
 import { GroupsPage } from "./pages/GroupsPage";
 import { LoginPage } from "./pages/LoginPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
-import { AppLayout } from "./AppLayout";
+import { RegisterPage } from "./pages/RegisterPage";
 
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/login" element={<LoginPage />} />
+        {/* Only for logged-out visitors: a logged-in user is sent to "/" */}
+        <Route element={<GuestOnly />}>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+        </Route>
 
-        {/* Everything inside needs a logged-in user */}
+        {/* Only for logged-in users: everyone else is sent to "/login" */}
         <Route element={<RequireAuth />}>
           <Route element={<AppLayout />}>
             <Route path="/" element={<GroupsPage />} />

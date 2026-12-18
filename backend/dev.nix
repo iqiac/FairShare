@@ -51,7 +51,10 @@ in {
   # `devenv --profile backend up` -> postgres + API. Skipped by `devenv test`.
   processes = lib.optionalAttrs (!config.devenv.isTesting) {
     api = {
-      exec = "be-dev";
+      exec = ''
+        be-migrate
+        be-dev
+      '';
       after = ["devenv:processes:postgres"];
     };
   };

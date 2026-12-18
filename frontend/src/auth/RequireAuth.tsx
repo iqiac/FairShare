@@ -1,18 +1,15 @@
 import { Navigate, Outlet } from "react-router";
+import { Loading } from "../components/Loading";
+import { ServerError } from "../components/ServerError";
 import { useCurrentUser } from "./useCurrentUser";
 
 /** Wraps every page that needs a logged-in user. */
 export function RequireAuth() {
-  const { data: user, isPending, isError } = useCurrentUser();
+  const { data: user, isPending, isError, refetch } = useCurrentUser();
 
-  if (isPending) return <p className="p-4 text-gray-500">Loading...</p>;
-  if (isError)
-    return (
-      <p className="p-4 text-red-600">
-        Can't reach the server. Try again later.
-      </p>
-    );
-
+  if (isPending) return <Loading />;
+  // Unknown, not logged out: don't send someone with a valid session to /login
+  if (isError) return <ServerError onRetry={() => refetch()} />;
   if (!user) return <Navigate to="/login" replace />;
 
   return <Outlet />; // The matched child page

@@ -4,7 +4,7 @@
  */
 
 export interface paths {
-    "/health": {
+    "/api/health": {
         parameters: {
             query?: never;
             header?: never;
@@ -16,7 +16,7 @@ export interface paths {
          * @description Health check endpoint
          *     Verifies the API is running and the database is reachable
          */
-        get: operations["health_health_get"];
+        get: operations["health_api_health_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -25,7 +25,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/auth/register": {
+    "/api/auth/register": {
         parameters: {
             query?: never;
             header?: never;
@@ -35,14 +35,14 @@ export interface paths {
         get?: never;
         put?: never;
         /** Register */
-        post: operations["register_auth_register_post"];
+        post: operations["register_api_auth_register_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/auth/login": {
+    "/api/auth/login": {
         parameters: {
             query?: never;
             header?: never;
@@ -52,14 +52,14 @@ export interface paths {
         get?: never;
         put?: never;
         /** Login */
-        post: operations["login_auth_login_post"];
+        post: operations["login_api_auth_login_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/auth/session": {
+    "/api/auth/session": {
         parameters: {
             query?: never;
             header?: never;
@@ -73,14 +73,14 @@ export interface paths {
          * @description Session cookie for browsers. The token is never in the body,
          *     so page scripts can't read it.
          */
-        post: operations["create_session_auth_session_post"];
+        post: operations["create_session_api_auth_session_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/auth/logout": {
+    "/api/auth/logout": {
         parameters: {
             query?: never;
             header?: never;
@@ -90,14 +90,14 @@ export interface paths {
         get?: never;
         put?: never;
         /** Logout */
-        post: operations["logout_auth_logout_post"];
+        post: operations["logout_api_auth_logout_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/groups": {
+    "/api/groups": {
         parameters: {
             query?: never;
             header?: never;
@@ -105,17 +105,17 @@ export interface paths {
             cookie?: never;
         };
         /** List Groups */
-        get: operations["list_groups_groups_get"];
+        get: operations["list_groups_api_groups_get"];
         put?: never;
         /** Create Group */
-        post: operations["create_group_groups_post"];
+        post: operations["create_group_api_groups_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/groups/{group_id}": {
+    "/api/groups/{group_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -123,17 +123,17 @@ export interface paths {
             cookie?: never;
         };
         /** Get Group */
-        get: operations["get_group_groups__group_id__get"];
+        get: operations["get_group_api_groups__group_id__get"];
         put?: never;
         post?: never;
         /** Delete Group */
-        delete: operations["delete_group_groups__group_id__delete"];
+        delete: operations["delete_group_api_groups__group_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/groups/{group_id}/invite/regenerate": {
+    "/api/groups/{group_id}/invite/regenerate": {
         parameters: {
             query?: never;
             header?: never;
@@ -143,14 +143,14 @@ export interface paths {
         get?: never;
         put?: never;
         /** Regenerate Invite Token */
-        post: operations["regenerate_invite_token_groups__group_id__invite_regenerate_post"];
+        post: operations["regenerate_invite_token_api_groups__group_id__invite_regenerate_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/groups/join/{invite_token}": {
+    "/api/groups/join/{invite_token}": {
         parameters: {
             query?: never;
             header?: never;
@@ -160,14 +160,14 @@ export interface paths {
         get?: never;
         put?: never;
         /** Join Group */
-        post: operations["join_group_groups_join__invite_token__post"];
+        post: operations["join_group_api_groups_join__invite_token__post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/users/me": {
+    "/api/users/me": {
         parameters: {
             query?: never;
             header?: never;
@@ -175,7 +175,7 @@ export interface paths {
             cookie?: never;
         };
         /** Me */
-        get: operations["me_users_me_get"];
+        get: operations["me_api_users_me_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -184,7 +184,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/groups/{group_id}/expenses": {
+    "/api/groups/{group_id}/expenses": {
         parameters: {
             query?: never;
             header?: never;
@@ -192,17 +192,17 @@ export interface paths {
             cookie?: never;
         };
         /** List Group Expenses */
-        get: operations["list_group_expenses_groups__group_id__expenses_get"];
+        get: operations["list_group_expenses_api_groups__group_id__expenses_get"];
         put?: never;
         /** Create Expense */
-        post: operations["create_expense_groups__group_id__expenses_post"];
+        post: operations["create_expense_api_groups__group_id__expenses_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/groups/{group_id}/expenses/{expense_id}": {
+    "/api/groups/{group_id}/expenses/{expense_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -213,13 +213,13 @@ export interface paths {
         put?: never;
         post?: never;
         /** Delete Expense */
-        delete: operations["delete_expense_groups__group_id__expenses__expense_id__delete"];
+        delete: operations["delete_expense_api_groups__group_id__expenses__expense_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/groups/{group_id}/balances": {
+    "/api/groups/{group_id}/balances": {
         parameters: {
             query?: never;
             header?: never;
@@ -231,7 +231,7 @@ export interface paths {
          * @description Net balance per member, per currency. Members with no expense
          *     activity are omitted rather than listed with a zero balance.
          */
-        get: operations["get_balances_groups__group_id__balances_get"];
+        get: operations["get_balances_api_groups__group_id__balances_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -240,7 +240,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/groups/{group_id}/settlement": {
+    "/api/groups/{group_id}/settlement": {
         parameters: {
             query?: never;
             header?: never;
@@ -253,7 +253,7 @@ export interface paths {
          *     Fewer payments than /debts, but a payment may go to someone the payer
          *     never directly shared an expense with.
          */
-        get: operations["get_settlement_groups__group_id__settlement_get"];
+        get: operations["get_settlement_api_groups__group_id__settlement_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -262,7 +262,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/groups/{group_id}/debts": {
+    "/api/groups/{group_id}/debts": {
         parameters: {
             query?: never;
             header?: never;
@@ -275,7 +275,7 @@ export interface paths {
          *     payments than /settlement, but each one traces back to an expense the
          *     two actually shared.
          */
-        get: operations["get_debts_groups__group_id__debts_get"];
+        get: operations["get_debts_api_groups__group_id__debts_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -284,7 +284,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/groups/{group_id}/payments": {
+    "/api/groups/{group_id}/payments": {
         parameters: {
             query?: never;
             header?: never;
@@ -292,17 +292,17 @@ export interface paths {
             cookie?: never;
         };
         /** List Payments */
-        get: operations["list_payments_groups__group_id__payments_get"];
+        get: operations["list_payments_api_groups__group_id__payments_get"];
         put?: never;
         /** Create Payment */
-        post: operations["create_payment_groups__group_id__payments_post"];
+        post: operations["create_payment_api_groups__group_id__payments_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/groups/{group_id}/payments/{payment_id}": {
+    "/api/groups/{group_id}/payments/{payment_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -313,7 +313,7 @@ export interface paths {
         put?: never;
         post?: never;
         /** Delete Payment */
-        delete: operations["delete_payment_groups__group_id__payments__payment_id__delete"];
+        delete: operations["delete_payment_api_groups__group_id__payments__payment_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -675,7 +675,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    health_health_get: {
+    health_api_health_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -697,7 +697,7 @@ export interface operations {
             };
         };
     };
-    register_auth_register_post: {
+    register_api_auth_register_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -730,7 +730,7 @@ export interface operations {
             };
         };
     };
-    login_auth_login_post: {
+    login_api_auth_login_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -763,7 +763,7 @@ export interface operations {
             };
         };
     };
-    create_session_auth_session_post: {
+    create_session_api_auth_session_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -796,7 +796,7 @@ export interface operations {
             };
         };
     };
-    logout_auth_logout_post: {
+    logout_api_auth_logout_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -814,7 +814,7 @@ export interface operations {
             };
         };
     };
-    list_groups_groups_get: {
+    list_groups_api_groups_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -834,7 +834,7 @@ export interface operations {
             };
         };
     };
-    create_group_groups_post: {
+    create_group_api_groups_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -867,7 +867,7 @@ export interface operations {
             };
         };
     };
-    get_group_groups__group_id__get: {
+    get_group_api_groups__group_id__get: {
         parameters: {
             query?: never;
             header?: never;
@@ -898,7 +898,7 @@ export interface operations {
             };
         };
     };
-    delete_group_groups__group_id__delete: {
+    delete_group_api_groups__group_id__delete: {
         parameters: {
             query?: never;
             header?: never;
@@ -927,7 +927,7 @@ export interface operations {
             };
         };
     };
-    regenerate_invite_token_groups__group_id__invite_regenerate_post: {
+    regenerate_invite_token_api_groups__group_id__invite_regenerate_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -958,7 +958,7 @@ export interface operations {
             };
         };
     };
-    join_group_groups_join__invite_token__post: {
+    join_group_api_groups_join__invite_token__post: {
         parameters: {
             query?: never;
             header?: never;
@@ -989,7 +989,7 @@ export interface operations {
             };
         };
     };
-    me_users_me_get: {
+    me_api_users_me_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -1009,7 +1009,7 @@ export interface operations {
             };
         };
     };
-    list_group_expenses_groups__group_id__expenses_get: {
+    list_group_expenses_api_groups__group_id__expenses_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -1040,7 +1040,7 @@ export interface operations {
             };
         };
     };
-    create_expense_groups__group_id__expenses_post: {
+    create_expense_api_groups__group_id__expenses_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -1075,7 +1075,7 @@ export interface operations {
             };
         };
     };
-    delete_expense_groups__group_id__expenses__expense_id__delete: {
+    delete_expense_api_groups__group_id__expenses__expense_id__delete: {
         parameters: {
             query?: never;
             header?: never;
@@ -1105,7 +1105,7 @@ export interface operations {
             };
         };
     };
-    get_balances_groups__group_id__balances_get: {
+    get_balances_api_groups__group_id__balances_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -1136,7 +1136,7 @@ export interface operations {
             };
         };
     };
-    get_settlement_groups__group_id__settlement_get: {
+    get_settlement_api_groups__group_id__settlement_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -1167,7 +1167,7 @@ export interface operations {
             };
         };
     };
-    get_debts_groups__group_id__debts_get: {
+    get_debts_api_groups__group_id__debts_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -1198,7 +1198,7 @@ export interface operations {
             };
         };
     };
-    list_payments_groups__group_id__payments_get: {
+    list_payments_api_groups__group_id__payments_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -1229,7 +1229,7 @@ export interface operations {
             };
         };
     };
-    create_payment_groups__group_id__payments_post: {
+    create_payment_api_groups__group_id__payments_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -1264,7 +1264,7 @@ export interface operations {
             };
         };
     };
-    delete_payment_groups__group_id__payments__payment_id__delete: {
+    delete_payment_api_groups__group_id__payments__payment_id__delete: {
         parameters: {
             query?: never;
             header?: never;

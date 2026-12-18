@@ -1,13 +1,13 @@
 import createClient from "openapi-fetch";
-import type { paths } from "./schema";
+import type { components, paths } from "./schema";
 
-// Every request goes to /api on the same origin: Vite's proxy in development,
-// Caddy in production. The browser attaches the session cookie by itself.
+// Paths in the schema already start with /api, so the base is just the page's
+// own origin: Vite's proxy in development, Caddy in production. Spelled out
+// because Node's fetch, used in tests, rejects relative URLs.
 export const api = createClient<paths>({
-  // Absolute, because Node's fetch (used in tests) rejects relative URLs.
-  // In the browser, this is the same as plain "/api".
-  baseUrl: `${window.location.origin}/api`,
-  // Look fetch ip on every call instead of capruting it once at import,
-  // so the test mock server, which replaces fetch later, is actually used.
+  baseUrl: window.location.origin,
+  // Look fetch up on every call, so the test mock server is actually used
   fetch: (request) => globalThis.fetch(request),
 });
+
+export type User = components["schemas"]["UserOut"];

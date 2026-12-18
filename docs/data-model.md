@@ -100,6 +100,7 @@ Rules every write satisfies, and where each is enforced.
 | `amount > 0`, `amount_paid > 0`, `amount_owed >= 0` | API schema |
 | Payment sender and receiver are different active members of the group | Service; "different" also a DB CHECK |
 | Payment `amount > 0` | API schema and DB CHECK |
+| Only the creator or the group admin can delete an expense or payment | Service |
 
 ## Splitting logic
 

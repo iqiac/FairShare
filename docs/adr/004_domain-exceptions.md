@@ -4,7 +4,7 @@
 
 ## Context
 
-With business logic moved into `app/services/` (ADR-004), an error like "group not
+With business logic moved into `app/services/` (ADR-005), an error like "group not
 found" or "email already registered" needs to become an HTTP response with a specific
 status code. The question is which layer decides the status code, and how that
 decision reaches `main.py`.

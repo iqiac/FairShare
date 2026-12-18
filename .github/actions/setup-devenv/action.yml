@@ -1,5 +1,5 @@
 name: Set up devenv
-description: Install Nix + devenv with binary caches, anc cahce uv downloads
+description: Install Nix + devenv with binary caches, and cache uv downloads
 runs:
   using: composite
   steps:
@@ -10,7 +10,7 @@ runs:
     - name: Install devenv
       shell: bash
       run: nix profile install nixpkgs#devenv
-    - uses: actions/cache@v4
+    - uses: actions/cache@v6
       with:
         path: ~/.cache/uv
         key: uv-${{ runner.os }}-${{ hashFiles('backend/uv.lock') }}
