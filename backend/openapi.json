@@ -5,11 +5,11 @@
     "version": "0.1.0"
   },
   "paths": {
-    "/health": {
+    "/api/health": {
       "get": {
         "summary": "Health",
         "description": "Health check endpoint\nVerifies the API is running and the database is reachable",
-        "operationId": "health_health_get",
+        "operationId": "health_api_health_get",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -18,7 +18,7 @@
                 "schema": {
                   "additionalProperties": true,
                   "type": "object",
-                  "title": "Response Health Health Get"
+                  "title": "Response Health Api Health Get"
                 }
               }
             }
@@ -26,13 +26,13 @@
         }
       }
     },
-    "/auth/register": {
+    "/api/auth/register": {
       "post": {
         "tags": [
           "auth"
         ],
         "summary": "Register",
-        "operationId": "register_auth_register_post",
+        "operationId": "register_api_auth_register_post",
         "requestBody": {
           "content": {
             "application/json": {
@@ -67,13 +67,13 @@
         }
       }
     },
-    "/auth/login": {
+    "/api/auth/login": {
       "post": {
         "tags": [
           "auth"
         ],
         "summary": "Login",
-        "operationId": "login_auth_login_post",
+        "operationId": "login_api_auth_login_post",
         "requestBody": {
           "content": {
             "application/json": {
@@ -108,14 +108,14 @@
         }
       }
     },
-    "/auth/session": {
+    "/api/auth/session": {
       "post": {
         "tags": [
           "auth"
         ],
         "summary": "Create Session",
         "description": "Session cookie for browsers. The token is never in the body,\nso page scripts can't read it.",
-        "operationId": "create_session_auth_session_post",
+        "operationId": "create_session_api_auth_session_post",
         "requestBody": {
           "content": {
             "application/json": {
@@ -150,13 +150,13 @@
         }
       }
     },
-    "/auth/logout": {
+    "/api/auth/logout": {
       "post": {
         "tags": [
           "auth"
         ],
         "summary": "Logout",
-        "operationId": "logout_auth_logout_post",
+        "operationId": "logout_api_auth_logout_post",
         "responses": {
           "204": {
             "description": "Successful Response"
@@ -164,13 +164,13 @@
         }
       }
     },
-    "/groups": {
+    "/api/groups": {
       "get": {
         "tags": [
           "groups"
         ],
         "summary": "List Groups",
-        "operationId": "list_groups_groups_get",
+        "operationId": "list_groups_api_groups_get",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -181,7 +181,7 @@
                     "$ref": "#/components/schemas/GroupOut"
                   },
                   "type": "array",
-                  "title": "Response List Groups Groups Get"
+                  "title": "Response List Groups Api Groups Get"
                 }
               }
             }
@@ -201,7 +201,7 @@
           "groups"
         ],
         "summary": "Create Group",
-        "operationId": "create_group_groups_post",
+        "operationId": "create_group_api_groups_post",
         "requestBody": {
           "content": {
             "application/json": {
@@ -244,13 +244,13 @@
         ]
       }
     },
-    "/groups/{group_id}": {
+    "/api/groups/{group_id}": {
       "get": {
         "tags": [
           "groups"
         ],
         "summary": "Get Group",
-        "operationId": "get_group_groups__group_id__get",
+        "operationId": "get_group_api_groups__group_id__get",
         "security": [
           {
             "HTTPBearer": []
@@ -299,7 +299,7 @@
           "groups"
         ],
         "summary": "Delete Group",
-        "operationId": "delete_group_groups__group_id__delete",
+        "operationId": "delete_group_api_groups__group_id__delete",
         "security": [
           {
             "HTTPBearer": []
@@ -337,13 +337,13 @@
         }
       }
     },
-    "/groups/{group_id}/invite/regenerate": {
+    "/api/groups/{group_id}/invite/regenerate": {
       "post": {
         "tags": [
           "groups"
         ],
         "summary": "Regenerate Invite Token",
-        "operationId": "regenerate_invite_token_groups__group_id__invite_regenerate_post",
+        "operationId": "regenerate_invite_token_api_groups__group_id__invite_regenerate_post",
         "security": [
           {
             "HTTPBearer": []
@@ -388,13 +388,13 @@
         }
       }
     },
-    "/groups/join/{invite_token}": {
+    "/api/groups/join/{invite_token}": {
       "post": {
         "tags": [
           "groups"
         ],
         "summary": "Join Group",
-        "operationId": "join_group_groups_join__invite_token__post",
+        "operationId": "join_group_api_groups_join__invite_token__post",
         "security": [
           {
             "HTTPBearer": []
@@ -439,13 +439,13 @@
         }
       }
     },
-    "/users/me": {
+    "/api/users/me": {
       "get": {
         "tags": [
           "users"
         ],
         "summary": "Me",
-        "operationId": "me_users_me_get",
+        "operationId": "me_api_users_me_get",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -468,13 +468,13 @@
         ]
       }
     },
-    "/groups/{group_id}/expenses": {
+    "/api/groups/{group_id}/expenses": {
       "post": {
         "tags": [
           "expenses"
         ],
         "summary": "Create Expense",
-        "operationId": "create_expense_groups__group_id__expenses_post",
+        "operationId": "create_expense_api_groups__group_id__expenses_post",
         "security": [
           {
             "HTTPBearer": []
@@ -533,7 +533,7 @@
           "expenses"
         ],
         "summary": "List Group Expenses",
-        "operationId": "list_group_expenses_groups__group_id__expenses_get",
+        "operationId": "list_group_expenses_api_groups__group_id__expenses_get",
         "security": [
           {
             "HTTPBearer": []
@@ -564,7 +564,7 @@
                   "items": {
                     "$ref": "#/components/schemas/ExpenseOut"
                   },
-                  "title": "Response List Group Expenses Groups  Group Id  Expenses Get"
+                  "title": "Response List Group Expenses Api Groups  Group Id  Expenses Get"
                 }
               }
             }
@@ -582,13 +582,13 @@
         }
       }
     },
-    "/groups/{group_id}/expenses/{expense_id}": {
+    "/api/groups/{group_id}/expenses/{expense_id}": {
       "delete": {
         "tags": [
           "expenses"
         ],
         "summary": "Delete Expense",
-        "operationId": "delete_expense_groups__group_id__expenses__expense_id__delete",
+        "operationId": "delete_expense_api_groups__group_id__expenses__expense_id__delete",
         "security": [
           {
             "HTTPBearer": []
@@ -636,14 +636,14 @@
         }
       }
     },
-    "/groups/{group_id}/balances": {
+    "/api/groups/{group_id}/balances": {
       "get": {
         "tags": [
           "balances"
         ],
         "summary": "Get Balances",
         "description": "Net balance per member, per currency. Members with no expense\nactivity are omitted rather than listed with a zero balance.",
-        "operationId": "get_balances_groups__group_id__balances_get",
+        "operationId": "get_balances_api_groups__group_id__balances_get",
         "security": [
           {
             "HTTPBearer": []
@@ -674,7 +674,7 @@
                   "items": {
                     "$ref": "#/components/schemas/CurrencyBalances"
                   },
-                  "title": "Response Get Balances Groups  Group Id  Balances Get"
+                  "title": "Response Get Balances Api Groups  Group Id  Balances Get"
                 }
               }
             }
@@ -692,14 +692,14 @@
         }
       }
     },
-    "/groups/{group_id}/settlement": {
+    "/api/groups/{group_id}/settlement": {
       "get": {
         "tags": [
           "balances"
         ],
         "summary": "Get Settlement",
         "description": "Minimized set of payments that settles the group, per currency.\nFewer payments than /debts, but a payment may go to someone the payer\nnever directly shared an expense with.",
-        "operationId": "get_settlement_groups__group_id__settlement_get",
+        "operationId": "get_settlement_api_groups__group_id__settlement_get",
         "security": [
           {
             "HTTPBearer": []
@@ -730,7 +730,7 @@
                   "items": {
                     "$ref": "#/components/schemas/CurrencyTransfers"
                   },
-                  "title": "Response Get Settlement Groups  Group Id  Settlement Get"
+                  "title": "Response Get Settlement Api Groups  Group Id  Settlement Get"
                 }
               }
             }
@@ -748,14 +748,14 @@
         }
       }
     },
-    "/groups/{group_id}/debts": {
+    "/api/groups/{group_id}/debts": {
       "get": {
         "tags": [
           "balances"
         ],
         "summary": "Get Debts",
         "description": "Direct debts between each pair of members, per currency. More\npayments than /settlement, but each one traces back to an expense the\ntwo actually shared.",
-        "operationId": "get_debts_groups__group_id__debts_get",
+        "operationId": "get_debts_api_groups__group_id__debts_get",
         "security": [
           {
             "HTTPBearer": []
@@ -786,7 +786,7 @@
                   "items": {
                     "$ref": "#/components/schemas/CurrencyTransfers"
                   },
-                  "title": "Response Get Debts Groups  Group Id  Debts Get"
+                  "title": "Response Get Debts Api Groups  Group Id  Debts Get"
                 }
               }
             }
@@ -804,13 +804,13 @@
         }
       }
     },
-    "/groups/{group_id}/payments": {
+    "/api/groups/{group_id}/payments": {
       "post": {
         "tags": [
           "payments"
         ],
         "summary": "Create Payment",
-        "operationId": "create_payment_groups__group_id__payments_post",
+        "operationId": "create_payment_api_groups__group_id__payments_post",
         "security": [
           {
             "HTTPBearer": []
@@ -869,7 +869,7 @@
           "payments"
         ],
         "summary": "List Payments",
-        "operationId": "list_payments_groups__group_id__payments_get",
+        "operationId": "list_payments_api_groups__group_id__payments_get",
         "security": [
           {
             "HTTPBearer": []
@@ -900,7 +900,7 @@
                   "items": {
                     "$ref": "#/components/schemas/PaymentOut"
                   },
-                  "title": "Response List Payments Groups  Group Id  Payments Get"
+                  "title": "Response List Payments Api Groups  Group Id  Payments Get"
                 }
               }
             }
@@ -918,13 +918,13 @@
         }
       }
     },
-    "/groups/{group_id}/payments/{payment_id}": {
+    "/api/groups/{group_id}/payments/{payment_id}": {
       "delete": {
         "tags": [
           "payments"
         ],
         "summary": "Delete Payment",
-        "operationId": "delete_payment_groups__group_id__payments__payment_id__delete",
+        "operationId": "delete_payment_api_groups__group_id__payments__payment_id__delete",
         "security": [
           {
             "HTTPBearer": []

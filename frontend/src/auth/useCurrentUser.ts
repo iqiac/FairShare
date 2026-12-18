@@ -14,7 +14,7 @@ export function useCurrentUser() {
   return useQuery({
     queryKey: currentUserKey,
     queryFn: async () => {
-      const { data, response } = await api.GET("/users/me");
+      const { data, response } = await api.GET("/api/users/me");
       if (response.status === 401) return null;
       if (!data) throw new Error("Unexpected response: ${response.status}");
       return data;

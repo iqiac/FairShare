@@ -1,0 +1,40 @@
+name: Images
+
+# Builds the production images, so a lockfile or a flake change that
+# breaks uv2nix or importNpmLock fails here instead of during deployment.
+
+on:
+  push:
+    branches: [main]
+    paths: &image-inputs
+      - "flake.nix"
+      - "flake.lock"
+      - "nix/**"
+      - "deploy/Caddyfile"
+      - "backend/app/**"
+      - "backend/alembic/**"
+      - "backend/alembic.ini"
+      - "backend/pyproject.toml"
+      - "backend/uv.lock"
+      - "backend/.python-version"
+      - "frontend/**"
+      - ".github/workflows/images.yml"
+  pull_request:
+    paths: *image-inputs
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build images (x86_64)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v32
+      - name: Build
+        run: nix build -L .#backend-image .#frontend-image

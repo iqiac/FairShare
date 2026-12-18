@@ -3,7 +3,7 @@ name: Backend CI
 on:
   push:
     branches: [main]
-    paths:
+    paths: &paths
       - "backend/**"
       - "nix/**"
       - "devenv.nix"
@@ -12,14 +12,7 @@ on:
       - ".github/workflows/backend-ci.yml"
       - ".github/actions/setup-devenv/**"
   pull_request:
-    paths:
-      - "backend/**"
-      - "nix/**"
-      - "devenv.nix"
-      - "devenv.yaml"
-      - "devenv.lock"
-      - ".github/workflows/backend-ci.yml"
-      - ".github/actions/setup-devenv/**"
+    paths: *paths
 
 # A new push to the same branch or PR cancels the run it replaces
 concurrency:

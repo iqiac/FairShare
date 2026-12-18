@@ -1,24 +1,11 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, Outlet } from "react-router";
-import { api } from "./api/client";
-import { currentUserKey, useCurrentUser } from "./auth/useCurrentUser";
+import { useLogout } from "./auth/session";
+import { useCurrentUser } from "./auth/useCurrentUser";
 
-// Shared frame for every logged-in page: header with logout, page below.
+/** Shared frame for every logged-in page: header with logout, page below. */
 export function AppLayout() {
   const { data: user } = useCurrentUser();
-  const queryClient = useQueryClient();
-
-  const logout = useMutation({
-    mutationFn: () => api.POST("/auth/logout"),
-    onSuccess: () => {
-      // Drop everything cached for this user, so the next one can't see it
-      queryClient.removeQueries({
-        predicate: (query) => query.queryKey[0] !== currentUserKey[0],
-      });
-      // No user anymore: RequireAuth sends the browser to /login
-      queryClient.setQueryData(currentUserKey, null);
-    },
-  });
+  const logout = useLogout();
 
   return (
     <div className="mx-auto max-w-2xl p-4">

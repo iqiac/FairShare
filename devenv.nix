@@ -49,11 +49,18 @@ in {
       stages = ["pre-push"];
     };
 
-    # Not in the old lefthook setup – flip on if you want it.
     fe-lint = {
-      enable = false;
+      enable = true;
       name = "frontend lint";
       entry = "${inProfile "frontend"} fe-lint";
+      files = "^frontend/";
+      pass_filenames = false;
+    };
+
+    fe-tests = {
+      enable = true;
+      name = "frontend tests";
+      entry = "${inProfile "frontend"} fe-tests";
       files = "^frontend/";
       pass_filenames = false;
     };

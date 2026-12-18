@@ -10,8 +10,7 @@ export default defineConfig({
       // Same origin in development as in production: the browser only ever
       // talks to the Vite server, which forwards /api to FastAPI.
       "/api": {
-        target: "http://localhost:8000",
-        rewrite: (path) => path.replace(/^\/api/, ""),
+        target: "http://127.0.0.1:8000",
       },
     },
   },
