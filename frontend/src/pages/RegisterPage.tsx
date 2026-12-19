@@ -2,10 +2,11 @@ import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router";
 import { api } from "../api/client";
-import { errorMessage } from "../api/errors";
+import { request } from "../api/request";
 import { startSession, useEnterApp } from "../auth/session";
 import { AuthPage } from "../components/AuthPage";
 import { ErrorText } from "../components/ErrorText";
+import { Form } from "../components/Form";
 import { SubmitButton } from "../components/SubmitButton";
 import { TextField } from "../components/TextField";
 
@@ -20,10 +21,9 @@ export function RegisterPage() {
     mutationFn: async () => {
       if (password !== passwordRepeat) throw new Error("Passwords don't match");
 
-      const { error } = await api.POST("/api/auth/register", {
-        body: { username, email, password },
-      });
-      if (error) throw new Error(errorMessage(error, "Registration failed"));
+      await request(
+        api.POST("/api/auth/register", { body: { username, email, password } }),
+      );
 
       // Log straight in, so the user doesn't type everything twice
       return startSession(username, password);
@@ -33,13 +33,7 @@ export function RegisterPage() {
 
   return (
     <AuthPage title="Create an account">
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          register.mutate();
-        }}
-        className="flex flex-col gap-3"
-      >
+      <Form onSubmit={() => register.mutate()}>
         <TextField
           value={username}
           onChange={(event) => setUsername(event.target.value)}
@@ -78,7 +72,7 @@ export function RegisterPage() {
         >
           Create account
         </SubmitButton>
-      </form>
+      </Form>
 
       <p className="mt-4 text-sm text-gray-600">
         Already have an account?{" "}

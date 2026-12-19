@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { startSession, useEnterApp } from "../auth/session";
 import { AuthPage } from "../components/AuthPage";
 import { ErrorText } from "../components/ErrorText";
+import { Form } from "../components/Form";
 import { SubmitButton } from "../components/SubmitButton";
 import { TextField } from "../components/TextField";
 
@@ -19,13 +20,7 @@ export function LoginPage() {
 
   return (
     <AuthPage title="FairShare">
-      <form
-        onSubmit={(event) => {
-          event.preventDefault(); // Stop the browser's own form submission
-          login.mutate();
-        }}
-        className="flex flex-col gap-3"
-      >
+      <Form onSubmit={() => login.mutate()}>
         <TextField
           value={identifier}
           onChange={(event) => setIdentifier(event.target.value)}
@@ -41,11 +36,12 @@ export function LoginPage() {
           autoComplete="current-password"
           required
         />
+
         <ErrorText error={login.error} />
         <SubmitButton pending={login.isPending} pendingText="Logging in...">
           Log in
         </SubmitButton>
-      </form>
+      </Form>
 
       <p className="mt-4 text-sm text-gray-600">
         No account yet?{" "}

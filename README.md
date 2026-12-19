@@ -12,15 +12,15 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
 
 I got annoyed by the limitations and ads on Splitwise's free version.
-So I built my own app for splitting shared expenses with friends, which I host myself.
+So I built my own app for splitting shared expenses with friends, which I also intend to host myself for personal usage.
 This will probably be rewritten in Rust some time later (as all things will be), or not, we'll see.
 
 ## Status
 
 - [x] Backend: groups, expenses, balances, payments, cookie auth
 - [ ] Backend (TBD): email verification, password reset
-- [x] Frontent: login, registration
-- [ ] Frontend: groups, expenses, settling up
+- [x] Frontend: login, registration, groups
+- [ ] Frontend: join via link, expenses, settling up
 - [ ] Deployment on the Pi
 - [ ] Installable app (PWA) with push notifications
 

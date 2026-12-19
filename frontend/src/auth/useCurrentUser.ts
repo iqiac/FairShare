@@ -19,5 +19,6 @@ export function useCurrentUser() {
       if (!data) throw new Error("Unexpected response: ${response.status}");
       return data;
     },
+    retry: false, // A 401 won't turn into a 200 by asking again
   });
 }
