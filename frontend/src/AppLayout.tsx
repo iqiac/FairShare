@@ -1,6 +1,7 @@
 import { Link, Outlet } from "react-router";
 import { useLogout } from "./auth/session";
 import { useCurrentUser } from "./auth/useCurrentUser";
+import { ErrorText } from "./components/ErrorText";
 
 /** Shared frame for every logged-in page: header with logout, page below. */
 export function AppLayout() {
@@ -24,6 +25,7 @@ export function AppLayout() {
           </button>
         </div>
       </header>
+      <ErrorText error={logout.error} />
 
       <main>
         <Outlet />

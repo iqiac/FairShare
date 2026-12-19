@@ -2,12 +2,13 @@ import { BrowserRouter, Route, Routes } from "react-router";
 import { AppLayout } from "./AppLayout";
 import { GuestOnly } from "./auth/GuestOnly";
 import { RequireAuth } from "./auth/RequireAuth";
+import { GroupPage } from "./pages/GroupPage";
 import { GroupsPage } from "./pages/GroupsPage";
 import { LoginPage } from "./pages/LoginPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { RegisterPage } from "./pages/RegisterPage";
 
-export default function App() {
+export function App() {
   return (
     <BrowserRouter>
       <Routes>
@@ -21,6 +22,7 @@ export default function App() {
         <Route element={<RequireAuth />}>
           <Route element={<AppLayout />}>
             <Route path="/" element={<GroupsPage />} />
+            <Route path="groups/:groupId" element={<GroupPage />} />
           </Route>
         </Route>
 

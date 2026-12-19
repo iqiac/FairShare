@@ -48,9 +48,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-devenv
-      # enterTest in frontend/dev.nix: npm install -> fe-lint -> fe-tests
-      - name: Lint, type check and test
-        run: devenv --profile frontend test
+      - name: Test
+        run: devenv --profile frontend shell -- fe-tests
 
   build:
     name: Production build

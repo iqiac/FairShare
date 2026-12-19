@@ -17,12 +17,14 @@
   '';
 in {
   env = {
+    APP_ENV = "development";
     DB_HOST = "127.0.0.1";
     DB_PORT = "5432";
     DB_NAME = "fairshare";
     DB_USER = "fairshare";
     DB_PASSWORD = "fairshare";
     SECRET_KEY = "dev-only-insecure-secret-key-do-not-use-in-production";
+    DEBUG = "true";
     # Use Nix python; never let uv download its own interpreter
     UV_PYTHON_DOWNLOADS = "never";
   };

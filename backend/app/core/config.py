@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL
 
@@ -21,9 +21,9 @@ class Settings(BaseSettings):
     DB_PASSWORD: str = Field(..., description="Required, set in .env")
 
     # App
-    APP_ENV: str = "development"
+    APP_ENV: str = "production"  # Must be overriden for development
     SECRET_KEY: str = Field(..., min_length=32, description="Required, set in .env")
-    DEBUG: bool = True
+    DEBUG: bool = False
     # 30 days: stay logged in on a phone
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 30
     COOKIE_SECURE: bool = True
@@ -39,6 +39,15 @@ class Settings(BaseSettings):
             port=self.DB_PORT,
             database=self.DB_NAME,
         )
+
+    @model_validator(mode="after")
+    def no_dev_secret_outside_development(self):
+        # Development key is public (backend/dev.nix), so it must never sign real tokens
+        if self.APP_ENV not in ("development", "test") and self.SECRET_KEY.startswith(
+            "dev-only"
+        ):
+            raise ValueError("SECRET_KEY is the public development key")
+        return self
 
 
 settings = Settings()

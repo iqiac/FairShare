@@ -1,7 +1,12 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  type QueryClient,
+  useMutation,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { useNavigate } from "react-router";
 import { api, type User } from "../api/client";
 import { NETWORK_ERROR, SERVER_ERROR } from "../api/errors.ts";
+import { request } from "../api/request.ts";
 import { currentUserKey } from "./useCurrentUser";
 
 /** Log in via session cookie. Resolves to the user, throws on failure. */
@@ -37,18 +42,21 @@ export function useEnterApp() {
   };
 }
 
+/** Forget the logged-in user and everything cached for them. */
+export function clearSession(queryClient: QueryClient) {
+  // Drop all other cached data, so the next user can't see it
+  queryClient.removeQueries({
+    predicate: (query) => query.queryKey[0] !== currentUserKey[0],
+  });
+  // No user anymore: RequireAuth sends the browser to /login
+  queryClient.setQueryData(currentUserKey, null);
+}
+
 export function useLogout() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: () => api.POST("/api/auth/logout"),
-    onSuccess: () => {
-      // Drop everything cached for this user, so the next one can't see it
-      queryClient.removeQueries({
-        predicate: (query) => query.queryKey[0] !== currentUserKey[0],
-      });
-      // No user anymore: RequireAuth sends the browser to /login
-      queryClient.setQueryData(currentUserKey, null);
-    },
+    mutationFn: () => request(api.POST("/api/auth/logout")),
+    onSuccess: () => clearSession(queryClient),
   });
 }
