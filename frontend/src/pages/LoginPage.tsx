@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { startSession, useEnterApp } from "../auth/session";
 import { AuthPage } from "../components/AuthPage";
 import { ErrorText } from "../components/ErrorText";
@@ -10,6 +10,7 @@ import { TextField } from "../components/TextField";
 
 export function LoginPage() {
   const enterApp = useEnterApp();
+  const location = useLocation();
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
 
@@ -45,7 +46,7 @@ export function LoginPage() {
 
       <p className="mt-4 text-sm text-gray-600">
         No account yet?{" "}
-        <Link to="/register" className="underline">
+        <Link to="/register" state={location.state} className="underline">
           Create one
         </Link>
       </p>

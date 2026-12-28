@@ -14,7 +14,7 @@ export const alice = {
   email: "alice@example.com",
   is_active: true,
 };
-const ALICES_PASSWORD = "secret";
+export const ALICES_PASSWORD = "secret";
 
 export const bob: User = {
   id: "01930000-0000-7000-8000-000000000002",

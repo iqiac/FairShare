@@ -36,3 +36,17 @@ export function useCreateGroup() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: groupsKey }),
   });
 }
+
+export function useJoinGroup() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (inviteToken: string) =>
+      request(
+        api.POST("/api/groups/join/{invite_token}", {
+          params: { path: { invite_token: inviteToken } },
+        }),
+      ),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: groupsKey }),
+  });
+}

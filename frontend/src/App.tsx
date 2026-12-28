@@ -7,6 +7,7 @@ import { GroupsPage } from "./pages/GroupsPage";
 import { LoginPage } from "./pages/LoginPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { RegisterPage } from "./pages/RegisterPage";
+import { JoinPage } from "./pages/JoinPage";
 
 export function App() {
   return (
@@ -23,6 +24,7 @@ export function App() {
           <Route element={<AppLayout />}>
             <Route path="/" element={<GroupsPage />} />
             <Route path="groups/:groupId" element={<GroupPage />} />
+            <Route path="/join/:inviteToken" element={<JoinPage />} />
           </Route>
         </Route>
 

@@ -12,3 +12,4 @@ export const api = createClient<paths>({
 
 export type User = components["schemas"]["UserOut"];
 export type Group = components["schemas"]["GroupOut"];
+export type Member = components["schemas"]["MemberOut"];

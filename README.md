@@ -19,8 +19,8 @@ This will probably be rewritten in Rust some time later (as all things will be),
 
 - [x] Backend: groups, expenses, balances, payments, cookie auth
 - [ ] Backend (TBD): email verification, password reset
-- [x] Frontend: login, registration, groups
-- [ ] Frontend: join via link, expenses, settling up
+- [x] Frontend: login, registration, groups, join via link
+- [ ] Frontend: expenses, settling up
 - [ ] Deployment on the Pi
 - [ ] Installable app (PWA) with push notifications
 

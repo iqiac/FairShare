@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { api } from "../api/client";
 import { request } from "../api/request";
 import { startSession, useEnterApp } from "../auth/session";
@@ -12,6 +12,7 @@ import { TextField } from "../components/TextField";
 
 export function RegisterPage() {
   const enterApp = useEnterApp();
+  const location = useLocation();
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -19,6 +20,7 @@ export function RegisterPage() {
 
   const register = useMutation({
     mutationFn: async () => {
+      // There's no password reset yet, so a typo here would lock the user out
       if (password !== passwordRepeat) throw new Error("Passwords don't match");
 
       await request(
@@ -65,6 +67,7 @@ export function RegisterPage() {
           autoComplete="new-password"
           required
         />
+
         <ErrorText error={register.error} />
         <SubmitButton
           pending={register.isPending}
@@ -76,7 +79,7 @@ export function RegisterPage() {
 
       <p className="mt-4 text-sm text-gray-600">
         Already have an account?{" "}
-        <Link to="/login" className="underline">
+        <Link to="/login" state={location.state} className="underline">
           Log in
         </Link>
       </p>
